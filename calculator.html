@@ -46,11 +46,11 @@
     <script src='https://cdn.privacy-mgmt.com/unified/wrapperMessagingWithoutDetection.js' async></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>House Construction Cost Calculator Raipur | Material & Budget Estimator</title>
-    <meta name="description" content="Use our free House Construction Cost Calculator for Raipur. Estimate cement bags, coarse sand volume, aggregate, rebar steel weight, and building material requirements in Raipur.">
+    <title>House Construction Cost Calculator Raipur &amp; Nava Raipur (Naya Raipur) | Sketch Construction</title>
+    <meta name="description" content="Use our free Engineering Cost &amp; BOQ Calculator for Raipur &amp; Nava Raipur (Naya Raipur). Calculate concrete, footing, brickwork, tiling, rebar schedule, paint, and PDF takeoffs.">
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="House Construction Cost Calculator Raipur | Sketch Construction">
-    <meta property="og:description" content="Interactive material & cost calculator for home construction projects in Raipur. Get instant estimates for cement, steel, bricks, aggregates, and tiles.">
+    <meta property="og:title" content="Engineering Material &amp; Cost Calculator Raipur &amp; Nava Raipur | Sketch Construction">
+    <meta property="og:description" content="Interactive civil engineering calculators &amp; PDF takeoff tool for home and commercial construction projects in Raipur &amp; Nava Raipur (Naya Raipur).">
     <meta property="og:type" content="website">
     <!-- Preconnect to Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1000,18 +1000,18 @@
                             <span class="privacy-notice"><i class="fa-solid fa-shield-halved"></i> 100% Client-Side Processing. No files are uploaded to any server.</span>
                         </div>
 
-                        <!-- Parsing Feedback -->
-                        <div class="pdf-processing-status" id="pdf-status" style="display: none;">
+                        <!-- Parsing Feedback (Rendered only during active PDF upload) -->
+                        <div class="pdf-processing-status" id="pdf-status" hidden style="display: none;">
                             <div class="spinner"></div>
-                            <span id="pdf-status-text">Parsing specification file ...</span>
+                            <span id="pdf-status-text"></span>
                         </div>
 
-                        <!-- Results Dashboard -->
-                        <div class="pdf-results-dashboard" id="pdf-results" style="display: none;">
+                        <!-- Results Dashboard (Rendered only after user uploads a PDF) -->
+                        <div class="pdf-results-dashboard" id="pdf-results" hidden style="display: none;">
                             <div class="pdf-results-header">
                                 <div class="doc-meta">
-                                    <h4 id="pdf-doc-name">file_specification.pdf</h4>
-                                    <p><span id="pdf-doc-pages">0</span> pages parsed successfully</p>
+                                    <h4 id="pdf-doc-name"></h4>
+                                    <p id="pdf-doc-pages-summary"><span id="pdf-doc-pages"></span></p>
                                 </div>
                                 <button class="action-btn" id="save-pdf-takeoff">
                                     <i class="fa-solid fa-square-plus"></i> Import Quantities to Session

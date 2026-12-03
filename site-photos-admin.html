@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Site photo manager | Sketch Construction</title><link rel="stylesheet" href="site-photos.css"></head><body><main>
+<div class="top"><span class="brand">Sketch Construction · Owner tools</span></div>
+<h1>Site photo manager</h1><p>Upload site photos from your phone or computer. Photos stay private until you create a gallery link.</p>
+<div id="status" class="status" role="status" aria-live="polite">Connecting…</div>
+<form id="login" class="panel" hidden><h2>Owner sign-in</h2><label for="password">Password for sketchconstruction.in@gmail.com</label><input id="password" type="password" autocomplete="current-password" required><p><button>Sign in</button></p></form>
+<section id="manager" hidden>
+  <div class="panel"><div class="row"><div><label for="site">Ongoing site</label><select id="site"></select></div><button class="secondary" id="logout" type="button">Sign out</button></div>
+  <form id="add" class="row"><div><label for="newSite">New site name (optional)</label><input id="newSite" maxlength="60" placeholder="e.g. Sector 5 – Green Villa"></div><button type="submit" class="secondary">Add site</button></form></div>
+  <form id="upload" class="panel"><h2>Upload progress photos</h2><label for="files">JPEG, PNG or WebP. Up to 10 photos per upload.</label><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple required><p><button>Upload privately</button></p></form>
+  <div class="panel"><h2>Choose photos for your client</h2><p>Select up to 20 photos total. Switch sites to add photos from different projects to the same link. The link works for one week. Anyone with the link can view those photos, so share it only with the intended client.</p><p id="selectionCount" aria-live="polite">0 photos selected</p><div id="photos" class="grid"></div><p><button id="share" type="button">Create view-only link</button> <button class="secondary" id="clearSelection" type="button">Clear selection</button></p>
+  <div id="shareResult" hidden><label for="shareLink">Client gallery link</label><div class="row"><div><input id="shareLink" readonly></div><button id="copy" type="button" class="secondary">Copy link</button></div><p><a id="preview" target="_blank" rel="noopener noreferrer">Open client preview</a></p></div></div>
+</section></main><script type="module" src="site-photos-admin.mjs"></script></body></html>

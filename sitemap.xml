@@ -3,7 +3,7 @@
   <!-- Homepage -->
   <url>
     <loc>https://sketchconstruction.in/</loc>
-    <lastmod>2026-06-03</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.00</priority>
   </url>
@@ -11,7 +11,7 @@
   <!-- Detailed Quotation Spec Sheet -->
   <url>
     <loc>https://sketchconstruction.in/quotation.html</loc>
-    <lastmod>2026-06-03</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
@@ -19,40 +19,40 @@
   <!-- Civil Material & Cost Estimator Suite -->
   <url>
     <loc>https://sketchconstruction.in/calculator.html</loc>
-    <lastmod>2026-06-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.90</priority>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
   </url>
 
   <!-- Blueprint Viewer Panel -->
   <url>
     <loc>https://sketchconstruction.in/blueprint-viewer.html</loc>
-    <lastmod>2026-06-03</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.60</priority>
+    <priority>0.80</priority>
   </url>
 
   <!-- Concrete Curing Log Tracking System -->
   <url>
     <loc>https://sketchconstruction.in/curing-log.html</loc>
-    <lastmod>2026-06-03</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.60</priority>
+    <priority>0.65</priority>
   </url>
 
   <!-- Blog Page -->
   <url>
     <loc>https://sketchconstruction.in/blog.html</loc>
-    <lastmod>2026-06-03</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
 
   <!-- Blog Reader (dynamic page outline) -->
   <url>
     <loc>https://sketchconstruction.in/blog-post.html</loc>
-    <lastmod>2026-06-03</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.75</priority>
   </url>
 </urlset>

@@ -460,6 +460,7 @@ function initApp() {
     faqItems.forEach(item => {
         const questionBtn = item.querySelector('.faq-question');
         if (questionBtn) {
+            questionBtn.removeAttribute('onclick');
             questionBtn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const isActive = item.classList.contains('active');
@@ -468,14 +469,18 @@ function initApp() {
                 faqItems.forEach(otherItem => {
                     if (otherItem !== item) {
                         otherItem.classList.remove('active');
+                        const otherBtn = otherItem.querySelector('.faq-question');
+                        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
                     }
                 });
                 
                 // Toggle clicked item
                 if (isActive) {
                     item.classList.remove('active');
+                    questionBtn.setAttribute('aria-expanded', 'false');
                 } else {
                     item.classList.add('active');
+                    questionBtn.setAttribute('aria-expanded', 'true');
                 }
             });
         }
@@ -550,7 +555,18 @@ function initApp() {
     // ==========================================
     // 12. ONGOING PROJECTS & SITE PHOTO GALLERY MODAL
     // ==========================================
-    let projectsData = Array.isArray(DEFAULT_PROJECTS) ? [...DEFAULT_PROJECTS] : [];
+    const hiddenPortfolioIds = new Set(['proj-2', 'proj-3']);
+    const staticPortfolioIds = new Set(['proj-1', 'proj-5', 'sector-12-vardaan', 'sector-30-aarambh']);
+    const isPortfolioProject = project => {
+        if (!project || hiddenPortfolioIds.has(String(project.id).trim().toLowerCase())) return false;
+        const title = String(project.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        return !(/\bvip road\b/.test(title) &&
+                    /\b(?:duplex (?:slab|flat) casting|residential bungalow)\b/.test(title)) &&
+               !(/\bjeev crossroad duplex\b/.test(title) ||
+                    (/\bshivanand nagar\b/.test(title) && /\bg 2 duplex\b/.test(title)));
+    };
+    const defaultPortfolioProjects = DEFAULT_PROJECTS.filter(isPortfolioProject);
+    let projectsData = [...defaultPortfolioProjects];
     let currentModalProject = null;
     let currentModalPhotoIdx = 0;
 
@@ -561,8 +577,8 @@ function initApp() {
         try {
             const liveData = await getProjects();
             if (liveData && Array.isArray(liveData) && liveData.length > 0) {
-                projectsData = liveData;
-                window.SKETCH_PROJECTS = liveData;
+                projectsData = liveData.filter(isPortfolioProject);
+                window.SKETCH_PROJECTS = projectsData;
                 renderOngoingProjectsCards();
             }
         } catch (e) {
@@ -579,10 +595,8 @@ function initApp() {
         existingDynamic.forEach(el => el.remove());
 
         // For any projects created dynamically that aren't hardcoded in the static HTML:
-        const hardcodedIds = ['proj-1', 'proj-2', 'proj-3', 'proj-5'];
-
         projectsData.forEach(proj => {
-            if (!hardcodedIds.includes(proj.id)) {
+            if (!staticPortfolioIds.has(String(proj.id).trim().toLowerCase())) {
                 const card = document.createElement('div');
                 card.className = `portfolio-item ongoing ${proj.category || ''} dynamic-project-card reveal in-view`;
                 card.setAttribute('data-category', `ongoing ${proj.category || 'residential'}`);
@@ -633,7 +647,7 @@ function initApp() {
     // Lightbox modal methods exposed globally
     window.openSitePhotoModal = function(projectId) {
         currentModalProject = (projectsData && projectsData.find(p => p.id === projectId)) ||
-                              (DEFAULT_PROJECTS && DEFAULT_PROJECTS.find(p => p.id === projectId));
+                              defaultPortfolioProjects.find(p => p.id === projectId);
         if (!currentModalProject) return;
 
         currentModalPhotoIdx = 0;

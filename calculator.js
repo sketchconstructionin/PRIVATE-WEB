@@ -771,8 +771,10 @@ function setupPdfAnalyzer() {
 
     // PDF Parser Engine
     async function processPdfFile(file) {
+        statusBox.hidden = false;
         statusBox.style.display = 'flex';
         statusText.innerText = `Loading ${file.name} ...`;
+        resultsDashboard.hidden = true;
         resultsDashboard.style.display = 'none';
         
         try {
@@ -781,7 +783,12 @@ function setupPdfAnalyzer() {
             const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
             
             document.getElementById('pdf-doc-name').innerText = file.name;
-            document.getElementById('pdf-doc-pages').innerText = pdf.numPages;
+            const pagesSummaryEl = document.getElementById('pdf-doc-pages-summary');
+            if (pagesSummaryEl) {
+                pagesSummaryEl.innerHTML = `<span id="pdf-doc-pages">${pdf.numPages}</span> pages parsed successfully`;
+            } else {
+                document.getElementById('pdf-doc-pages').innerText = pdf.numPages;
+            }
 
             let extractedText = '';
             
@@ -796,12 +803,15 @@ function setupPdfAnalyzer() {
             statusText.innerText = 'Analyzing material keywords ...';
             analyzeTextContent(extractedText);
             
+            statusBox.hidden = true;
             statusBox.style.display = 'none';
+            resultsDashboard.hidden = false;
             resultsDashboard.style.display = 'block';
             
         } catch (error) {
             console.error(error);
             alert('Failed to parse PDF document. Ensure it is a valid searchable PDF.');
+            statusBox.hidden = true;
             statusBox.style.display = 'none';
         }
     }
