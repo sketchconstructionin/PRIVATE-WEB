@@ -130,39 +130,6 @@ function initApp() {
     }
 
 
-    // ==========================================
-    // 3. STATS IN-VIEW COUNTING ANIMATION
-    // ==========================================
-    const statsCompliance = document.getElementById('statsCompliance');
-    let statsAnimated = false;
-
-    const animateStats = () => {
-        if (!statsCompliance || statsAnimated) return;
-        
-        const rect = statsCompliance.getBoundingClientRect();
-        const inView = (rect.top <= window.innerHeight) && (rect.bottom >= 0);
-        
-        if (inView) {
-            statsAnimated = true;
-            let current = 0;
-            const target = 100; // 100% compliance target
-            const duration = 1500; // Time in ms
-            const step = Math.ceil(duration / target);
-
-            const interval = setInterval(() => {
-                current += 1;
-                statsCompliance.textContent = current + '%';
-                if (current >= target) {
-                    statsCompliance.textContent = target + '%';
-                    clearInterval(interval);
-                }
-            }, step);
-        }
-    };
-
-    window.addEventListener('scroll', animateStats);
-    // Initial check in case it's in view on load
-    animateStats();
 
 
     // ==========================================
