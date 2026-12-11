@@ -5780,22 +5780,120 @@ body {
     color: #B45309;
 }
 
-/* --- Workflow Timeline Light 3D Styling --- */
+/* --- Workflow 3D Architectural Phase Grid --- */
+.workflow-timeline {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 100%;
+    margin: 48px auto 0;
+    padding-left: 0;
+}
+
 .timeline-line {
-    background: rgba(15, 23, 42, 0.1);
+    display: none;
+}
+
+.timeline-step {
+    display: flex;
+    margin-bottom: 0;
+    padding: 0;
+}
+
+.workflow-timeline .step-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 26px;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.workflow-timeline .step-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(217, 119, 6, 0.25), rgba(245, 158, 11, 0.75), rgba(217, 119, 6, 0.25));
+    opacity: 0.75;
+    transition: opacity 0.3s ease;
+}
+
+.workflow-timeline .step-card:hover::before {
+    opacity: 1;
+}
+
+.step-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
 }
 
 .step-marker {
-    background: #FFFFFF;
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #FFF7ED;
     color: #B45309;
-    border: 2px solid var(--primary);
-    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.22);
+    border: 1px solid rgba(217, 119, 6, 0.28);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    box-shadow: none;
 }
 
-.step-card-graphic {
+.step-marker::before {
+    content: 'PHASE\00a0';
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.workflow-timeline .step-card-graphic {
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
     background: linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%) !important;
     border: 1px solid rgba(15, 23, 42, 0.08) !important;
     box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.workflow-timeline .step-card-graphic svg {
+    width: 54px;
+    height: 54px;
+}
+
+.workflow-timeline .step-card-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.workflow-timeline .step-card-info h3,
+.workflow-timeline .step-card-info h4 {
+    font-size: 17px;
+    line-height: 1.35;
+    margin-bottom: 10px;
+}
+
+.workflow-timeline .step-card-info p {
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+    .workflow-timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
 }
 
 /* --- Portfolio Framed 3D Cards --- */
@@ -6000,18 +6098,9 @@ body {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .timeline-line {
-        left: 24px !important;
-    }
-
-    .timeline-step {
-        padding-left: 60px !important;
-        padding-right: 0 !important;
-    }
-
-    .step-marker {
-        left: 6px !important;
-        right: auto !important;
+    .workflow-timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
 }
 
@@ -6131,15 +6220,29 @@ body {
         grid-column: 1 / -1 !important;
     }
 
-    .step-card-body {
-        flex-direction: column-reverse;
-        align-items: flex-start;
-        gap: 16px;
+    .workflow-timeline {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 32px;
     }
 
-    .step-card-graphic {
-        width: 88px;
-        height: 88px;
+    .workflow-timeline .step-card {
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .step-card-header {
+        margin-bottom: 14px;
+    }
+
+    .workflow-timeline .step-card-graphic {
+        width: 64px;
+        height: 64px;
+    }
+
+    .workflow-timeline .step-card-graphic svg {
+        width: 48px;
+        height: 48px;
     }
 
     .portfolio-filters {
