@@ -6103,8 +6103,10 @@ body {
 
     .slide-label {
         font-size: 9px;
-        padding: 4px 8px;
-        top: 10px;
+        padding: 4px 10px;
+        top: auto !important;
+        bottom: 12px !important;
+        height: auto !important;
     }
 
     .services-grid,
@@ -6341,6 +6343,128 @@ textarea:focus-visible {
         font-size: 13px;
     }
 }
+
+/* ========================================================================
+   VISUAL AUDIT FIXES (Desktop & Mobile Perfection Pass)
+   ======================================================================== */
+
+/* Crisp 3-across estimator output row + full-width civil cost card */
+@media (min-width: 769px) {
+    .calculator-section .calculator-box {
+        align-items: center;
+        padding: 36px 40px;
+        gap: 36px;
+    }
+
+    .calculator-section .calc-outputs {
+        padding: 28px;
+        gap: 20px;
+    }
+
+    .calculator-section .output-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+
+    .calculator-section .output-item {
+        padding: 16px 14px;
+    }
+
+    .calculator-section .output-item .out-val {
+        font-size: 26px;
+    }
+
+    .calculator-section .output-item.font-highlight {
+        grid-column: 1 / -1;
+        padding: 18px 20px;
+    }
+
+    .calculator-section .output-item.font-highlight .highlight-val {
+        font-size: 34px;
+    }
+}
+
+/* Fix mobile estimator slider/inputs overflow */
+@media (max-width: 768px) {
+    .calculator-section .calculator-box {
+        padding: 0 !important;
+        gap: 0 !important;
+        overflow: hidden;
+    }
+
+    .calculator-section .calc-inputs {
+        padding: 22px 16px !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .calculator-section .calc-outputs {
+        padding: 22px 16px !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .calculator-section .output-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .calculator-section .output-item.font-highlight {
+        grid-column: 1 / -1 !important;
+    }
+
+    .calculator-section .calc-slider,
+    .calculator-section .slider-marks,
+    .calculator-section .calc-select {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Clean upload dropzone & white submit arrow inside tender form */
+.form-group .custom-file-label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    text-align: center !important;
+    padding: 20px 16px !important;
+}
+
+.submit-arrow {
+    fill: #FFFFFF !important;
+}
+
+/* Single streamlined floating WhatsApp pill (no duplicate contact pill, no double pulse ring, no QR collision) */
+.floating-contact-btn {
+    display: none !important;
+}
+
+.floating-whatsapp-btn {
+    left: auto !important;
+    right: 20px !important;
+    bottom: 20px !important;
+    box-shadow: 0 10px 24px rgba(22, 163, 74, 0.34) !important;
+    animation: none !important;
+}
+
+.floating-whatsapp-btn::before,
+.floating-whatsapp-btn::after {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    .floating-whatsapp-btn {
+        right: 14px !important;
+        bottom: 14px !important;
+        width: 50px !important;
+        height: 50px !important;
+        padding: 0 !important;
+    }
+}
+
 
 
 

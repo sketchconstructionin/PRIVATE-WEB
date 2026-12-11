@@ -49,7 +49,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=5">
     <link rel="apple-touch-icon" sizes="192x192" href="assets/favicon-192.png?v=5">
 <!-- Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=2.4.1">
+    <link rel="stylesheet" href="style.css?v=2.4.3">
 
     <!-- Embedded Critical Modal Styles (Guaranteed Fixed Viewport Centering & Safe Default Hidden) -->
     <style id="sitePhotoModalStyles">
@@ -138,7 +138,7 @@
       "logo": "https://sketchconstruction.in/assets/logo.webp",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Shivanand Nagar, Khamtrai",
+        "streetAddress": "Shivanand Nagar, Khamtarai",
         "addressLocality": "Raipur",
         "addressRegion": "Chhattisgarh",
         "postalCode": "492008",
@@ -157,7 +157,7 @@
         "VIP Road",
         "Shankar Nagar",
         "Avanti Vihar",
-        "Khamtrai",
+        "Khamtarai",
         "Chhattisgarh"
       ],
       "contactPoint": {
@@ -250,7 +250,7 @@
         <div class="container bar-content">
             <span class="bar-item">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                Shivanand Nagar, Khamtrai, Raipur
+                Shivanand Nagar, Khamtarai, Raipur
             </span>
             <span class="bar-item">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-2.2 2.2a15.045 15.045 0 0 1-6.59-6.59l2.2-2.2c.28-.28.36-.67.25-1.02A11.36 11.36 0 0 1 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.58c0-.56-.45-1.04-1-.99z"/></svg>
@@ -634,8 +634,8 @@
                 </div>
             </div>
 
-            <div class="text-center" style="margin-top: 32px; display: flex; justify-content: center; width: 100%;">
-                <a href="calculator.html" target="_blank" class="primary-btn" style="margin-top: 0; width: min(100%, 380px); min-width: 0; gap: 10px; padding: 14px 20px; border-radius: 8px; font-family: var(--font-heading); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; box-shadow: 0 4px 15px rgba(255, 184, 0, 0.2);">
+            <div class="text-center" style="margin-top: 28px; display: flex; justify-content: center; width: 100%;">
+                <a href="calculator.html" target="_blank" class="primary-btn" style="margin-top: 0; width: min(100%, 450px); min-width: 0; gap: 10px; padding: 14px 24px; border-radius: 10px; font-family: var(--font-heading); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none;">
                     <i class="fa-solid fa-expand"></i> Launch Advanced Estimator & PDF Takeoff Suite
                 </a>
             </div>
@@ -986,9 +986,9 @@
                 <!-- Category Filter Buttons -->
                 <div class="portfolio-filters">
                     <button class="filter-btn active" data-filter="all">All Projects</button>
-                    <button class="filter-btn" data-filter="ongoing" style="border-color: rgba(255, 184, 0, 0.4);">
-                        <span class="pulse-dot" style="display:inline-block; margin-right:6px; background:#4ade80;"></span>
-                        Ongoing Site Photos
+                    <button class="filter-btn" data-filter="ongoing">
+                        <span class="pulse-dot" style="display:inline-block; margin-right:6px; background:#10B981;"></span>
+                        Ongoing Sites
                     </button>
                     <button class="filter-btn" data-filter="residential">Residential</button>
                     <button class="filter-btn" data-filter="engineering">Structural</button>
@@ -1020,18 +1020,15 @@
                 </article>
 
                 <!-- Project Card (Residential / Ongoing Live Site - Exterior Only) -->
-                <div class="portfolio-item ongoing residential reveal reveal-delay-2" data-category="ongoing residential">
-                    <div class="portfolio-image-box">
-                        <img src="assets/sector12_duplex.webp" alt="Sector 12 ongoing duplex villa construction Naya Raipur" width="796" height="815" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="project-tag" style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3);">
-                                <span class="pulse-dot" style="display:inline-block; margin-right:5px; background:#4ade80;"></span> LIVE ONGOING SITE
-                            </span>
+                <article class="portfolio-item ongoing residential reveal reveal-delay-2" data-category="ongoing residential">
+                    <div class="portfolio-image-box portfolio-concept">
+                        <img src="assets/sector12_duplex.webp" alt="Sector 12 ongoing duplex villa construction Naya Raipur" width="796" height="815" loading="lazy" decoding="async">
+                        <div class="portfolio-concept-details">
+                            <span class="project-tag">Ongoing site</span>
                             <h3>Sector 12 Duplex Villa (Naya Raipur)</h3>
-                            <p class="project-desc">Ongoing site supervision of a 3-story luxury duplex villa featuring wood framing facades, cantilever balconies, and modern lighting.</p>
                         </div>
                     </div>
-                </div>
+                </article>
 
             </div>
         </div>
@@ -1185,11 +1182,11 @@
                     <span style="font-family: var(--font-technical); font-size: 12px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">Our Location</span>
                     <h2 style="font-size: clamp(28px,3vw,38px); text-transform: uppercase; margin: 12px 0;">Visit Our<br><span style="color: var(--primary);">Engineering Office</span></h2>
                     <div class="section-line left-aligned"></div>
-                    <p style="font-size: 15px; line-height: 1.7; margin-bottom: 24px;">Based in Shivanand Nagar, Khamtrai &mdash; we operate across all major localities of Raipur and Naya Raipur. Site visits can be scheduled on call.</p>
+                    <p style="font-size: 15px; line-height: 1.7; margin-bottom: 24px;">Based in Shivanand Nagar, Khamtarai &mdash; we operate across all major localities of Raipur and Naya Raipur. Site visits can be scheduled on call.</p>
                     <div style="display: flex; flex-direction: column; gap: 12px;">
                         <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-secondary);">
                             <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--primary);flex-shrink:0;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                            Shivanand Nagar, Khamtrai, Raipur, CG 492008
+                            Shivanand Nagar, Khamtarai, Raipur, CG 492008
                         </div>
                         <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-secondary);">
                             <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:var(--primary);flex-shrink:0;"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
@@ -1207,7 +1204,7 @@
                 </div>
                 <div class="maps-embed reveal-right">
                     <iframe
-                        src="https://maps.google.com/maps?q=Sketch+Construction,+Shivanand+Nagar,+Khamtrai,+Raipur,+Chhattisgarh,+India&output=embed&z=15"
+                        src="https://maps.google.com/maps?q=Sketch+Construction,+Shivanand+Nagar,+Khamtarai,+Raipur,+Chhattisgarh,+India&output=embed&z=15"
                         width="100%" height="100%" style="border:0; border-radius: var(--border-radius-md); min-height: 380px;"
                         allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
                         title="Sketch Construction Office Location - Shivanand Nagar Raipur">
@@ -1258,7 +1255,7 @@
                         <svg class="contact-icon" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
                         <div>
                             <h3>Location</h3>
-                            <p>Shivanand Nagar, Khamtrai, Raipur, Chhattisgarh, India</p>
+                            <p>Shivanand Nagar, Khamtarai, Raipur, Chhattisgarh, India</p>
                         </div>
                     </div>
                 </div>
@@ -1393,13 +1390,13 @@
 
             <div class="footer-contact">
                 <h3>Contact Engineering Office</h3>
-                <p><strong>HQ:</strong> Shivanand Nagar, Khamtrai, Raipur, Chhattisgarh, India</p>
+                <p><strong>HQ:</strong> Shivanand Nagar, Khamtarai, Raipur, Chhattisgarh, India</p>
                 <p><strong>Engineering Hotline:</strong> <a href="tel:+918349886687" class="phone-link">+91 8349886687</a> / <a href="tel:+916263898315" class="phone-link">+91 6263898315</a></p>
                 <p><strong>Office Mail:</strong> <a href="mailto:sketchconstruction.in@gmail.com" class="phone-link">sketchconstruction.in@gmail.com</a></p>
                 <p><strong>WhatsApp:</strong> <a href="https://wa.me/918349886687?text=Hello%20Sketch%20Construction%2C%20I%20need%20a%20quote%20for%20my%20project." target="_blank" class="phone-link" style="color: #25D366;">Message Us on WhatsApp</a></p>
                 <div style="margin-top: 20px;">
                     <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 10px; font-family: var(--font-technical);">Scan to WhatsApp</p>
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=https://wa.me/918349886687&bgcolor=1A1A1A&color=FFB800&qzone=1" alt="WhatsApp QR Code" width="110" height="110" style="border-radius: 6px; border: 1px solid var(--border-color);" loading="lazy">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=https://wa.me/918349886687&bgcolor=FFFFFF&color=0F172A&qzone=1" alt="WhatsApp QR Code" width="110" height="110" style="border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.12); background: #FFFFFF; padding: 4px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);" loading="lazy">
                 </div>
             </div>
         </div>
@@ -1438,7 +1435,7 @@
                 <!-- Left: Main Photo Stage Viewer -->
                 <div class="modal-photo-main">
                     <div class="main-photo-container">
-                        <img id="modalMainImg" src="" alt="Ongoing Site Photo">
+                        <img id="modalMainImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="Ongoing Site Photo">
                         <button class="nav-arrow nav-prev" onclick="prevSitePhoto()" aria-label="Previous Photo">&lsaquo;</button>
                         <button class="nav-arrow nav-next" onclick="nextSitePhoto()" aria-label="Next Photo">&rsaquo;</button>
                         <span id="modalPhotoCounter" class="photo-counter">1 / 1</span>
