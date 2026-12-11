@@ -10,40 +10,7 @@
     "engineer": "Er. Vikky Sharma",
     "description": "3-story luxury duplex villa construction featuring G+2 structural frame, cantilever balconies, and deep foundation engineered for local clay soils.",
     "coverImage": "assets/sector12_duplex.webp",
-    "photos": [
-      {
-        "id": "photo-1-1",
-        "url": "assets/sector12_duplex.webp",
-        "stageName": "G+2 Structural Frame Scaffolding",
-        "date": "Oct 02, 2026",
-        "caption": "Full shuttering and scaffolding setup prior to 2nd-floor slab casting. Centerline plumb-lines verified on-site.",
-        "verified": true
-      },
-      {
-        "id": "photo-1-2",
-        "url": "assets/sector12_drawing.webp",
-        "stageName": "Structural Elevation Blueprint Verification",
-        "date": "Sep 25, 2026",
-        "caption": "Technical level height mapping (LVL +0' to +42') and column alignment checked according to architectural blueprints.",
-        "verified": true
-      },
-      {
-        "id": "photo-1-3",
-        "url": "assets/hero_luxury.webp",
-        "stageName": "Upper Slab Concrete Casting & Vibration",
-        "date": "Sep 18, 2026",
-        "caption": "Monolithic slab pouring using M25 grade concrete mix and mechanical needle vibrators for zero honeycombing.",
-        "verified": true
-      },
-      {
-        "id": "photo-1-4",
-        "url": "assets/concrete_material.webp",
-        "stageName": "BIS 456 M25 Slump & Concrete Cube Strength Check",
-        "date": "Sep 10, 2026",
-        "caption": "Slump cone test performed on-site for workability, and sample test cubes cast for 28-day compression testing.",
-        "verified": true
-      }
-    ]
+    "photos": []
   },
   {
     "id": "proj-2",
@@ -93,37 +60,6 @@
         "stageName": "Completed Structural Frame Handover",
         "date": "Aug 20, 2026",
         "caption": "Structural shell fully cast and moisture cured. Handed over to client on schedule with 100% BIS compliance certificate.",
-        "verified": true
-      }
-    ]
-  },
-  {
-    "id": "proj-5",
-    "title": "Sector 12 Elevation Plan (Naya Raipur)",
-    "location": "Sector 12, Naya Raipur, CG",
-    "category": "ongoing",
-    "progress": 85,
-    "stage": "Architectural Elevation & Structural Drafting",
-    "date": "September 2026",
-    "engineer": "Er. Vikky Sharma",
-    "description": "Ongoing structural drafting and technical level height mapping (LVL +0' to +42') for modern multi-story luxury duplex shell.",
-    "coverImage": "assets/sector12_drawing.webp",
-    "blueprintUrl": "blueprint-viewer.html?project=sector12",
-    "photos": [
-      {
-        "id": "photo-5-1",
-        "url": "assets/sector12_drawing.webp",
-        "stageName": "Front Elevation CAD Drafting",
-        "date": "Sep 22, 2026",
-        "caption": "Detailed working drawing with cantilever balcony projections, sunshade depths, and floor levels mapped.",
-        "verified": true
-      },
-      {
-        "id": "photo-5-2",
-        "url": "assets/sector12_duplex.webp",
-        "stageName": "Actual On-Site Execution Alignment",
-        "date": "Oct 05, 2026",
-        "caption": "Actual on-site civil frame matching CAD elevation dimensions to perfection.",
         "verified": true
       }
     ]

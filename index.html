@@ -44,12 +44,12 @@
     <!-- Preload Outfit and Space Grotesk Fonts -->
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"></noscript>
-    
     <!-- Favicon -->
-    <link rel="icon" type="image/webp" href="assets/logo.webp">
-    <link rel="apple-touch-icon" href="assets/logo.webp">
-    <!-- Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=2.1.2">
+    <link rel="icon" type="image/webp" href="assets/logo.webp?v=5">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=5">
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/favicon-192.png?v=5">
+<!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=2.4.0">
 
     <!-- Embedded Critical Modal Styles (Guaranteed Fixed Viewport Centering & Safe Default Hidden) -->
     <style id="sitePhotoModalStyles">
@@ -75,7 +75,7 @@
         left: 0 !important;
         width: 100vw !important;
         height: 100vh !important;
-        background: rgba(5, 7, 10, 0.94) !important;
+        background: rgba(241, 245, 249, 0.85) !important;
         backdrop-filter: blur(14px) !important;
         -webkit-backdrop-filter: blur(14px) !important;
         z-index: 100001 !important;
@@ -86,11 +86,11 @@
         width: 100% !important;
         max-width: 1100px !important;
         max-height: 90vh !important;
-        background: #11141A !important;
-        border: 1px solid rgba(255, 184, 0, 0.35) !important;
-        border-radius: 12px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(217, 119, 6, 0.35) !important;
+        border-radius: 16px !important;
         overflow: hidden !important;
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 184, 0, 0.15) !important;
+        box-shadow: 0 30px 70px rgba(15, 23, 42, 0.22), 0 0 32px rgba(217, 119, 6, 0.12) !important;
     }
     </style>
 
@@ -271,7 +271,7 @@
         <div class="container header-container">
             <a href="#" class="logo">
                 <div class="logo-symbol">
-                    <img src="assets/logo.webp" alt="Sketch Construction Logo" class="logo-img" width="1024" height="1024">
+                    <img src="assets/logo.webp?v=5" alt="Sketch Construction Logo" class="logo-img" width="1024" height="1024">
                 </div>
                 <div class="logo-text">
                     <span class="logo-title">SKETCH CONSTRUCTION</span>
@@ -279,28 +279,14 @@
                 </div>
             </a>
 
-            <!-- Desktop Nav Menu -->
+            <!-- Desktop Nav Menu (Clean 5 client links + 1 high-contrast CTA) -->
             <nav class="nav-menu" id="navMenu">
-                <a href="#" class="nav-link active">Home</a>
-                <a href="#about" class="nav-link">Expertise</a>
-                <a href="#calculator" class="nav-link">Materials</a>
-                <a href="#workflow" class="nav-link">Process</a>
+                <a href="#services" class="nav-link">Services</a>
                 <a href="#portfolio" class="nav-link">Projects</a>
+                <a href="#workflow" class="nav-link">Process</a>
+                <a href="#calculator" class="nav-link">Calculator</a>
                 <a href="#tender" class="nav-link">Contact</a>
-                <a href="blog.html" class="nav-link">Blog</a>
-                <a href="quotation.html" target="_blank" class="nav-link" style="color: var(--primary);">Quotation</a>
-                
-                <!-- Header Social Icons -->
-                <div class="header-socials" style="display: flex; gap: 14px; margin-right: 4px; align-items: center;">
-                    <a href="https://www.facebook.com/share/1M9YPg4XnE/" target="_blank" aria-label="Facebook Page" class="social-link-icon">
-                        <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: var(--text-secondary); transition: var(--transition-fast);"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1V12h3v3h-3v6.8c4.56-.93 8-4.96 8-9.8z"/></svg>
-                    </a>
-                    <a href="https://www.instagram.com/sketch_construction.in?igsh=cGE5emV5cmw4cHA1" target="_blank" aria-label="Instagram Profile" class="social-link-icon">
-                        <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: var(--text-secondary); transition: var(--transition-fast);"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
-                    </a>
-                </div>
-                
-                <a href="calculator.html" class="btn btn-outline nav-btn">Cost Calculator</a>
+                <a href="#tender" class="btn btn-primary nav-btn">Get a Quote</a>
             </nav>
 
             <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation">
@@ -322,32 +308,47 @@
             <div class="hero-content">
                 <div class="tagline-badge">
                     <svg class="badge-icon" viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99zM13 16h-2v2h2v-2zm0-6h-2v4h2v-4z"/></svg>
-                    SERVING RAIPUR &amp; NAYA RAIPUR
+                    ENGINEER-LED CIVIL CONTRACTORS &middot; RAIPUR &amp; NAVA RAIPUR
                 </div>
                 <h1>Civil construction in Raipur <br><span class="accent-text">Built right from the ground up.</span></h1>
-                <p class="hero-lead">Sketch Construction handles foundations, structural construction, and on-site supervision for residential and commercial projects in Raipur.</p>
+                <p class="hero-lead">Transparent BOQ pricing, daily site supervision by civil engineers, and BIS-compliant foundations, structures, and turnkey finishes.</p>
                 <div class="hero-actions">
-                    <a href="#tender" class="btn btn-hero-primary">Request a Quote</a>
+                    <a href="#tender" class="btn btn-hero-primary">Book Free Site Consultation</a>
                     <a href="#portfolio" class="btn btn-hero-secondary">View Our Projects</a>
+                </div>
+                <div class="hero-trust-strip">
+                    <span><i class="fa-solid fa-shield-halved"></i> IS 456 / 1786 / 1893</span>
+                    <span><i class="fa-solid fa-helmet-safety"></i> 4+ Yrs Site Command</span>
+                    <span><i class="fa-solid fa-indian-rupee-sign"></i> Turnkey From &#8377;1,550/sq.ft.</span>
                 </div>
             </div>
             
             <div class="hero-visual">
-                <!-- Blueprint-to-Reality Drag Slider Container -->
-                <div class="split-slider-container" id="splitSlider">
-                    <div class="slide blueprint-slide">
-                        <img src="assets/blueprint_schematic.webp" alt="Architectural Blueprint Draft" width="1024" height="1024" fetchpriority="high" loading="eager">
-                        <span class="slide-label blueprint-label">STRUCTURAL SCHEMATIC</span>
+                <!-- Interactive 3D Architectural Showcase Stage -->
+                <div class="hero-3d-stage">
+                    <div class="hero-3d-chip hero-3d-chip-top">
+                        <span class="chip-dot"></span>
+                        <span>Blueprint &rarr; Reality 3D Preview</span>
                     </div>
-                    <div class="slide reality-slide" id="realitySlide">
-                        <img src="assets/hero_luxury.webp" alt="Finished Luxury Residential Structure" width="1024" height="1024" fetchpriority="high" loading="eager">
-                        <span class="slide-label reality-label">COMPLETED STRUCTURE</span>
-                    </div>
-                    <div class="slider-handle" id="sliderHandle">
-                        <div class="handle-line"></div>
-                        <div class="handle-button">
-                            <svg viewBox="0 0 24 24" class="handle-arrow"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H9v2h8.01v3L21 9z"/></svg>
+                    <div class="split-slider-container" id="splitSlider">
+                        <div class="slide blueprint-slide">
+                            <img src="assets/blueprint_schematic.webp" alt="Architectural Blueprint Draft" width="1024" height="1024" fetchpriority="high" loading="eager">
+                            <span class="slide-label blueprint-label">STRUCTURAL SCHEMATIC</span>
                         </div>
+                        <div class="slide reality-slide" id="realitySlide">
+                            <img src="assets/hero_luxury.webp" alt="Finished Luxury Residential Structure" width="1024" height="1024" fetchpriority="high" loading="eager">
+                            <span class="slide-label reality-label">COMPLETED STRUCTURE</span>
+                        </div>
+                        <div class="slider-handle" id="sliderHandle">
+                            <div class="handle-line"></div>
+                            <div class="handle-button">
+                                <svg viewBox="0 0 24 24" class="handle-arrow"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H9v2h8.01v3L21 9z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-3d-chip hero-3d-chip-bottom">
+                        <strong>100% BIS QA</strong>
+                        <span>Stage-Gated Site Inspections</span>
                     </div>
                 </div>
             </div>
@@ -419,15 +420,15 @@
                         </h3>
                         <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: var(--text-secondary); padding-left: 0;">
                             <li style="display: flex; gap: 10px; align-items: flex-start;">
-                                <strong style="color: #FFFFFF; font-family: var(--font-technical); min-width: 65px;">IS 456</strong>
+                                <strong style="color: var(--text-primary); font-family: var(--font-technical); min-width: 65px;">IS 456</strong>
                                 <span>Code of practice for plain and reinforced concrete (governing concrete mixes and casting).</span>
                             </li>
                             <li style="display: flex; gap: 10px; align-items: flex-start;">
-                                <strong style="color: #FFFFFF; font-family: var(--font-technical); min-width: 65px;">IS 1786</strong>
+                                <strong style="color: var(--text-primary); font-family: var(--font-technical); min-width: 65px;">IS 1786</strong>
                                 <span>Specifications for high-strength deformed TMT steel bars (ensuring rebars withstand load tolerances).</span>
                             </li>
                             <li style="display: flex; gap: 10px; align-items: flex-start;">
-                                <strong style="color: #FFFFFF; font-family: var(--font-technical); min-width: 65px;">IS 1893</strong>
+                                <strong style="color: var(--text-primary); font-family: var(--font-technical); min-width: 65px;">IS 1893</strong>
                                 <span>Criteria for earthquake-resistant design of structures (seismic zone structural compliance).</span>
                             </li>
                         </ul>
@@ -480,7 +481,7 @@
                     <!-- Engineer's Pledge Block -->
                     <div class="engineer-pledge-card reveal reveal-delay-5" style="grid-column: span 2; background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(255, 184, 0, 0.03) 100%); border: 1px solid var(--border-accent); border-radius: var(--border-radius-md); padding: 32px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 16px;">
                         <div style="position: absolute; right: -20px; bottom: -20px; font-size: 150px; font-weight: 800; color: rgba(255, 184, 0, 0.015); line-height: 1; pointer-events: none; font-family: var(--font-technical);">PLEDGE</div>
-                        <h3 style="font-family: var(--font-heading); font-size: 18px; color: #FFFFFF; display: flex; align-items: center; gap: 10px;">
+                        <h3 style="font-family: var(--font-heading); font-size: 18px; color: var(--text-primary); display: flex; align-items: center; gap: 10px;">
                             <span style="width: 12px; height: 12px; background-color: var(--primary); border-radius: 50%;"></span>
                             Lead Engg's Personal Guarantee
                         </h3>
@@ -489,7 +490,7 @@
                         </p>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px solid var(--border-color); padding-top: 16px;">
                             <div>
-                                <h4 style="color: #FFFFFF; font-size: 14px; margin-bottom: 2px;">Vikky Sharma</h4>
+                                <h4 style="color: var(--text-primary); font-size: 14px; margin-bottom: 2px;">Vikky Sharma</h4>
                                 <p style="color: var(--primary); font-family: var(--font-technical); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">Lead Civil Engineer & Contractor</p>
                             </div>
                             <span style="font-family: var(--font-technical); font-size: 12px; color: var(--text-muted); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 4px;">Raipur, India</span>
@@ -625,7 +626,7 @@
                         <div class="output-item font-highlight">
                             <span class="out-label accent-color">Estimated Civil Cost</span>
                             <span class="out-val highlight-val" id="outCost">&#8377;23,25,000</span>
-                            <span class="out-brand">Excluding finishing finishes</span>
+                            <span class="out-brand">Excluding finishing works (structure-only option available)</span>
                         </div>
                     </div>
                     
@@ -634,836 +635,13 @@
             </div>
 
             <div class="text-center" style="margin-top: 32px; display: flex; justify-content: center; width: 100%;">
-                <a href="calculator.html" target="_blank" class="primary-btn" style="margin-top: 0; min-width: 340px; gap: 12px; padding: 14px 28px; border-radius: 8px; font-family: var(--font-heading); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 15px rgba(255, 184, 0, 0.2);">
+                <a href="calculator.html" target="_blank" class="primary-btn" style="margin-top: 0; width: min(100%, 380px); min-width: 0; gap: 10px; padding: 14px 20px; border-radius: 8px; font-family: var(--font-heading); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; box-shadow: 0 4px 15px rgba(255, 184, 0, 0.2);">
                     <i class="fa-solid fa-expand"></i> Launch Advanced Estimator & PDF Takeoff Suite
                 </a>
             </div>
         </div>
     </section>
 
-                <!-- CONCRETE CALCULATOR -->
-                <section class="tab-panel" id="concrete-panel">
-                    <div class="calculator-container">
-                        <div class="calculator-inputs">
-                            <h3>Element Specifications</h3>
-                            <form id="concrete-form">
-                                <div class="form-group">
-                                    <label for="concrete-type">Structure Type</label>
-                                    <select id="concrete-type">
-                                        <option value="slab">Slab / Rectangular Area</option>
-                                        <option value="column-rect">Rectangular Column</option>
-                                        <option value="column-round">Round Column</option>
-                                    </select>
-                                </div>
-                                
-                                <div class="dimensions-inputs">
-                                    <!-- Dynamic dimensions based on select -->
-                                    <div class="form-row" id="dim-length-row">
-                                        <div class="form-group">
-                                            <label for="concrete-length">Length (meters)</label>
-                                            <input type="number" id="concrete-length" value="10" step="0.01" min="0">
-                                        </div>
-                                        <div class="form-group" id="dim-width-group">
-                                            <label for="concrete-width">Width (meters)</label>
-                                            <input type="number" id="concrete-width" value="5" step="0.01" min="0">
-                                        </div>
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="form-group" id="dim-thickness-group">
-                                            <label for="concrete-thickness" id="label-thickness">Thickness / Depth (meters)</label>
-                                            <input type="number" id="concrete-thickness" value="0.15" step="0.01" min="0">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="concrete-quantity">Quantity / Elements</label>
-                                            <input type="number" id="concrete-quantity" value="1" min="1">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="concrete-ratio">Concrete Mix Design (Cement : Sand : Aggregate)</label>
-                                    <select id="concrete-ratio">
-                                        <option value="1:1.5:3" data-label="M20 (1 : 1.5 : 3) - Standard Slab">M20 (1 : 1.5 : 3) - Slabs / Beams</option>
-                                        <option value="1:1:2" data-label="M25 (1 : 1 : 2) - Columns / Heavy Load">M25 (1 : 1 : 2) - Columns / Foundation</option>
-                                        <option value="1:2:4" data-label="M15 (1 : 2 : 4) - General Works">M15 (1 : 2 : 4) - Lean Concrete</option>
-                                        <option value="1:3:6" data-label="M10 (1 : 3 : 6) - Sub-base">M10 (1 : 3 : 6) - Foundations / Pathways</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="concrete-wastage">Wastage Buffer (%)</label>
-                                    <input type="number" id="concrete-wastage" value="5" min="0" max="50">
-                                </div>
-                            </form>
-                        </div>
-                        
-                        <div class="calculator-visuals">
-                            <h3>Real-time Interactive Guide</h3>
-                            <div class="visual-preview-box">
-                                <div class="slab-3d-model" id="concrete-model-container">
-                                    <div class="model-face top"></div>
-                                    <div class="model-face front"></div>
-                                    <div class="model-face side"></div>
-                                    <span class="dimension-label l-lbl">L: 10m</span>
-                                    <span class="dimension-label w-lbl">W: 5m</span>
-                                    <span class="dimension-label t-lbl">T: 0.15m</span>
-                                </div>
-                            </div>
-                            <div class="results-box">
-                                <h3>Material Requirements Projection</h3>
-                                <div class="result-row">
-                                    <span>Total Wet Volume:</span>
-                                    <strong id="concrete-wet-vol">7.50 m&sup3;</strong>
-                                </div>
-                                <div class="result-row highlight">
-                                    <span>Total Dry Volume (with wastage):</span>
-                                    <strong id="concrete-dry-vol">12.13 m&sup3;</strong>
-                                </div>
-                                <div class="result-grid">
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-bag-shopping"></i>
-                                        <span>Cement Required</span>
-                                        <h4 id="concrete-cement-bags">98 Bags</h4>
-                                        <p>(50 kg bags)</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-dumpster"></i>
-                                        <span>Sand Volume</span>
-                                        <h4 id="concrete-sand-vol">4.13 m&sup3;</h4>
-                                        <p>(146 cu ft)</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-mountain"></i>
-                                        <span>Coarse Aggregate</span>
-                                        <h4 id="concrete-aggregate-vol">8.26 m&sup3;</h4>
-                                        <p>(292 cu ft)</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- FOOTING & FOUNDATION CALCULATOR -->
-                <section class="tab-panel" id="footing-panel">
-                    <div class="calculator-container">
-                        <div class="calculator-inputs">
-                            <h3>Footing Configurations</h3>
-                            <form id="footing-form">
-                                <div class="form-group">
-                                    <label for="footing-type">Foundation Type</label>
-                                    <select id="footing-type">
-                                        <option value="pad">Standard Pad Footing (Flat rectangular block)</option>
-                                        <option value="trapezoidal">Trapezoidal / Sloped Footing (Tapered top)</option>
-                                    </select>
-                                </div>
-                                
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="footing-length">Base Length (meters)</label>
-                                        <input type="number" id="footing-length" value="1.8" step="0.1" min="0">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="footing-width">Base Width (meters)</label>
-                                        <input type="number" id="footing-width" value="1.8" step="0.1" min="0">
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="footing-depth">Base Pad Depth / Thickness (d) (meters)</label>
-                                        <input type="number" id="footing-depth" value="0.3" step="0.05" min="0">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="footing-qty">Number of Footings</label>
-                                        <input type="number" id="footing-qty" value="6" min="1">
-                                    </div>
-                                </div>
-
-                                <!-- Trapezoidal Sloped Top Parameters (only active when sloped type selected) -->
-                                <div id="footing-trapezoid-params" style="display: none;">
-                                    <h4>Tapered Slope Details</h4>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="footing-slope-height">Slope Height (D) (meters)</label>
-                                            <input type="number" id="footing-slope-height" value="0.4" step="0.05" min="0">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="footing-ratio">Concrete Mix Ratio</label>
-                                            <select id="footing-ratio">
-                                                <option value="1:1.5:3" selected>M20 (1 : 1.5 : 3) - Standard Footing</option>
-                                                <option value="1:1:2">M25 (1 : 1 : 2) - Heavy Foundation</option>
-                                                <option value="1:2:4">M15 (1 : 2 : 4) - General Foundation</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="footing-top-length">Top Column Area Length (a) (meters)</label>
-                                            <input type="number" id="footing-top-length" value="0.3" step="0.05" min="0">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="footing-top-width">Top Column Area Width (b) (meters)</label>
-                                            <input type="number" id="footing-top-width" value="0.3" step="0.05" min="0">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <h4>Rebar Steel Mat Details</h4>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="footing-steel-dia">Main Bar Diameter (mm)</label>
-                                        <select id="footing-steel-dia">
-                                            <option value="10">10 mm</option>
-                                            <option value="12" selected>12 mm</option>
-                                            <option value="16">16 mm</option>
-                                            <option value="20">20 mm</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="footing-steel-spacing">Bar Spacing (mm)</label>
-                                        <input type="number" id="footing-steel-spacing" value="150" min="50">
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="footing-steel-cover">Concrete Cover (mm)</label>
-                                        <input type="number" id="footing-steel-cover" value="50" min="20">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="footing-steel-hook">Upward Hook Height (mm)</label>
-                                        <input type="number" id="footing-steel-hook" value="150" min="0">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="footing-wastage">Wastage Buffer (%)</label>
-                                    <input type="number" id="footing-wastage" value="10" min="0" max="50">
-                                </div>
-                            </form>
-                        </div>
-                        
-                        <div class="calculator-visuals">
-                            <h3>Footing Structure Visualizer</h3>
-                            <div class="visual-preview-box">
-                                <div class="slab-3d-model" id="footing-model" style="transform: rotateX(60deg) rotateZ(-30deg); width: 100px; height: 100px;">
-                                    <div class="model-face top" style="width: 100px; height: 100px; transform: translateZ(30px); background: #CBD5E1;"></div>
-                                    <div class="model-face front" style="width: 100px; height: 30px; transform: rotateX(-90deg) translateY(-30px); background: #94A3B8;"></div>
-                                    <div class="model-face side" style="width: 30px; height: 100px; transform: rotateY(90deg) translateX(-30px); background: #64748B;"></div>
-                                </div>
-                            </div>
-                            <div class="results-box">
-                                <h3>Footing Materials Projection</h3>
-                                <div class="result-row">
-                                    <span>Total Concrete Volume:</span>
-                                    <strong id="footing-concrete-vol">5.83 m&sup3;</strong>
-                                </div>
-                                <div class="result-row">
-                                    <span>Total Rebar Mat Weight:</span>
-                                    <strong id="footing-steel-weight">164.2 kg</strong>
-                                </div>
-                                <div class="result-grid">
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-bag-shopping"></i>
-                                        <span>Cement Required</span>
-                                        <h4 id="footing-cement-bags">76 Bags</h4>
-                                        <p>(50 kg bags)</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-dumpster"></i>
-                                        <span>Sand Volume</span>
-                                        <h4 id="footing-sand-vol">3.21 m&sup3;</h4>
-                                        <p>Clean sand</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-mountain"></i>
-                                        <span>Aggregate</span>
-                                        <h4 id="footing-aggregate-vol">6.42 m&sup3;</h4>
-                                        <p>Stone gravel</p>
-                                    </div>
-                                </div>
-                                <div style="margin-top: 16px;">
-                                    <button class="primary-btn" id="add-footing-steel-btn" type="button" style="width: 100%; justify-content: center; margin-top: 0;">
-                                        <i class="fa-solid fa-plus"></i> Add Footing Rebar to Schedule
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- BRICK CALCULATOR -->
-                <section class="tab-panel" id="bricks-panel">
-                    <div class="calculator-container">
-                        <div class="calculator-inputs">
-                            <h3>Wall Dimensions</h3>
-                            <form id="bricks-form">
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="brick-wall-length">Wall Length (meters)</label>
-                                        <input type="number" id="brick-wall-length" value="12" step="0.01" min="0">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="brick-wall-height">Wall Height (meters)</label>
-                                        <input type="number" id="brick-wall-height" value="3" step="0.01" min="0">
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="brick-thickness">Wall Thickness (meters)</label>
-                                        <select id="brick-thickness">
-                                            <option value="0.115">115mm (Single Brick / Partition)</option>
-                                            <option value="0.230" selected>230mm (Double Brick / Load-bearing)</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="brick-wastage">Wastage Buffer (%)</label>
-                                        <input type="number" id="brick-wastage" value="5" min="0" max="50">
-                                    </div>
-                                </div>
-
-                                <h4>Deductions (Doors & Windows)</h4>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="brick-doors">Number of Doors</label>
-                                        <input type="number" id="brick-doors" value="1" min="0">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="brick-windows">Number of Windows</label>
-                                        <input type="number" id="brick-windows" value="2" min="0">
-                                    </div>
-                                </div>
-
-                                <h4>Standard Brick Size</h4>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="brick-l">Brick Length (mm)</label>
-                                        <input type="number" id="brick-l" value="190" min="50">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="brick-w">Brick Width (mm)</label>
-                                        <input type="number" id="brick-w" value="90" min="50">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="brick-h">Brick Height (mm)</label>
-                                        <input type="number" id="brick-h" value="90" min="50">
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="brick-mortar-joint">Mortar Joint Thickness (mm)</label>
-                                        <input type="number" id="brick-mortar-joint" value="10" min="2" max="30">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="brick-mortar-ratio">Mortar Mix Ratio</label>
-                                        <select id="brick-mortar-ratio">
-                                            <option value="1:4">1 : 4 (Strong / External Walls)</option>
-                                            <option value="1:6" selected>1 : 6 (Standard / Interior Partition)</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        
-                        <div class="calculator-visuals">
-                            <h3>Wall Structure Visualizer</h3>
-                            <div class="visual-preview-box">
-                                <div class="brick-wall-render">
-                                    <div class="brick-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                                    <div class="brick-row offset"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                                    <div class="brick-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                                    <div class="brick-row offset"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                                    <div class="brick-row"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                                </div>
-                            </div>
-                            <div class="results-box">
-                                <h3>Material Requirements Projection</h3>
-                                <div class="result-row">
-                                    <span>Net Wall Area:</span>
-                                    <strong id="brick-net-area">30.80 m&sup2;</strong>
-                                </div>
-                                <div class="result-row">
-                                    <span>Mortar Volume:</span>
-                                    <strong id="brick-mortar-vol">1.75 m&sup3;</strong>
-                                </div>
-                                <div class="result-grid">
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-layer-group"></i>
-                                        <span>Total Bricks</span>
-                                        <h4 id="brick-total-count">3,745 pcs</h4>
-                                        <p>(Including Wastage)</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-bag-shopping"></i>
-                                        <span>Cement Needed</span>
-                                        <h4 id="brick-cement-bags">9 Bags</h4>
-                                        <p>For mortar joints</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-dumpster"></i>
-                                        <span>Sand Needed</span>
-                                        <h4 id="brick-sand-vol">1.92 m&sup3;</h4>
-                                        <p>Clean construction sand</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- TILING CALCULATOR -->
-                <section class="tab-panel" id="tiling-panel">
-                    <div class="calculator-container">
-                        <div class="calculator-inputs">
-                            <h3>Room & Floor Elements</h3>
-                            <form id="tiling-form">
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="tile-room-length">Floor Length (meters)</label>
-                                        <input type="number" id="tile-room-length" value="6" step="0.01" min="0">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="tile-room-width">Floor Width (meters)</label>
-                                        <input type="number" id="tile-room-width" value="4" step="0.01" min="0">
-                                    </div>
-                                </div>
-
-                                <h4>Tile Configurations</h4>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="tile-length">Tile Size - Length (cm)</label>
-                                        <input type="number" id="tile-length" value="60" min="5">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="tile-width">Tile Size - Width (cm)</label>
-                                        <input type="number" id="tile-width" value="60" min="5">
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="tile-joint">Tile Joint Gap (mm)</label>
-                                        <input type="number" id="tile-joint" value="3" step="0.5" min="0" max="20">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="tile-wastage">Wastage / Cutting Allowance (%)</label>
-                                        <input type="number" id="tile-wastage" value="10" min="0" max="50">
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        
-                        <div class="calculator-visuals">
-                            <h3>Tiled Layout Visualizer</h3>
-                            <div class="visual-preview-box">
-                                <div class="tile-grid-render">
-                                    <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
-                                    <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
-                                    <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
-                                </div>
-                            </div>
-                            <div class="results-box">
-                                <h3>Tiling Estimation Summary</h3>
-                                <div class="result-row">
-                                    <span>Total Floor Area:</span>
-                                    <strong id="tile-total-area">24.00 m&sup2;</strong>
-                                </div>
-                                <div class="result-grid">
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-border-all"></i>
-                                        <span>Tiles Required</span>
-                                        <h4 id="tile-count-calc">74 pcs</h4>
-                                        <p>(60x60 cm tiles)</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-tint"></i>
-                                        <span>Adhesive (kg)</span>
-                                        <h4 id="tile-adhesive-calc">96 kg</h4>
-                                        <p>(approx. 4 kg/m&sup2;)</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-fill-drip"></i>
-                                        <span>Tile Grout</span>
-                                        <h4 id="tile-grout-calc">8.4 kg</h4>
-                                        <p>For grout seams</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- REBAR STEEL WEIGHT CALCULATOR -->
-                <section class="tab-panel" id="steel-panel">
-                    <div class="calculator-container">
-                        <div class="calculator-inputs">
-                            <h3>Rebar Estimation Mode</h3>
-                            <form id="steel-form">
-                                <div class="form-group">
-                                    <label for="steel-calc-mode">Calculation Mode</label>
-                                    <select id="steel-calc-mode">
-                                        <option value="simple">Simple Count & Length (Direct Input)</option>
-                                        <option value="slab-grid">Slab Reinforcement Grid (Auto-Calculate)</option>
-                                        <option value="column-cage">Column Reinforcement Cage (Verticals & Rings)</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group" id="steel-diameter-container">
-                                    <label for="steel-diameter">Bar Diameter (mm)</label>
-                                    <select id="steel-diameter">
-                                        <option value="8">8 mm (Stirrups / Ties / Stirrup rods)</option>
-                                        <option value="10">10 mm (Slab Mesh / Distribution)</option>
-                                        <option value="12" selected>12 mm (Slab Main / Light Columns)</option>
-                                        <option value="16">16 mm (Beams / Standard Columns)</option>
-                                        <option value="20">20 mm (Heavy Load Beams)</option>
-                                        <option value="25">25 mm (Heavy Foundations)</option>
-                                    </select>
-                                </div>
-
-                                <!-- Simple Mode Inputs -->
-                                <div id="steel-simple-inputs">
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="steel-length">Length of One Bar (meters)</label>
-                                            <input type="number" id="steel-length" value="12" step="0.1" min="0">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="steel-count">Total Quantity of Bars</label>
-                                            <input type="number" id="steel-count" value="50" min="1">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Auto-Grid Slab Inputs -->
-                                <div id="steel-grid-inputs" style="display: none;">
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="steel-slab-length">Slab Length (meters)</label>
-                                            <input type="number" id="steel-slab-length" value="6" step="0.1" min="0">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="steel-slab-width">Slab Width (meters)</label>
-                                            <input type="number" id="steel-slab-width" value="4" step="0.1" min="0">
-                                        </div>
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="steel-spacing">Bar Spacing (mm)</label>
-                                            <input type="number" id="steel-spacing" value="150" min="50" max="1000">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="steel-layers">Mesh Layers</label>
-                                            <select id="steel-layers">
-                                                <option value="1">Single Mesh Layer (Bottom)</option>
-                                                <option value="2">Double Mesh Layer (Top & Bottom)</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Column Cage Inputs -->
-                                <div id="steel-column-inputs" style="display: none;">
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="steel-col-height">Column Height (meters)</label>
-                                            <input type="number" id="steel-col-height" value="3" step="0.1" min="0">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="steel-col-qty">Number of Columns</label>
-                                            <input type="number" id="steel-col-qty" value="4" min="1">
-                                        </div>
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="steel-col-main-count">Main Vertical Bars (per col)</label>
-                                            <input type="number" id="steel-col-main-count" value="6" min="4">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="steel-col-main-diameter">Main Bar Diameter (mm)</label>
-                                            <select id="steel-col-main-diameter">
-                                                <option value="12">12 mm</option>
-                                                <option value="16" selected>16 mm</option>
-                                                <option value="20">20 mm</option>
-                                                <option value="25">25 mm</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="steel-col-width">Col Width / Depth (mm)</label>
-                                            <input type="number" id="steel-col-width" value="300" min="100">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="steel-col-breadth">Col Breadth / Thickness (mm)</label>
-                                            <input type="number" id="steel-col-breadth" value="300" min="100">
-                                        </div>
-                                    </div>
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label for="steel-ring-spacing">Ring Spacing (mm)</label>
-                                            <input type="number" id="steel-ring-spacing" value="150" min="50">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="steel-ring-diameter">Ring Bar Diameter (mm)</label>
-                                            <select id="steel-ring-diameter">
-                                                <option value="8" selected>8 mm</option>
-                                                <option value="10">10 mm</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="steel-col-cover">Clear Concrete Cover (mm)</label>
-                                        <input type="number" id="steel-col-cover" value="40" min="15" max="75">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="steel-wastage">Wastage / Scrap Buffer (%)</label>
-                                    <input type="number" id="steel-wastage" value="10" min="0" max="50">
-                                </div>
-                            </form>
-                        </div>
-                        
-                        <div class="calculator-visuals">
-                            <h3>Rebar Gauge Visualizer</h3>
-                            <div class="visual-preview-box">
-                                <div class="rebar-rod-render">
-                                    <div class="rebar-texture"></div>
-                                </div>
-                            </div>
-                            <div class="results-box">
-                                <h3>Reinforcement Steel Projection</h3>
-                                <div class="result-row" id="steel-bars-detail-row" style="display: none;">
-                                    <span>Calculated Layout:</span>
-                                    <strong id="steel-bars-detail">N/A</strong>
-                                </div>
-                                <div class="result-row">
-                                    <span>Unit Weight:</span>
-                                    <strong id="steel-unit-weight">0.89 kg/m</strong>
-                                </div>
-                                <div class="result-row">
-                                    <span>Total Linear Length:</span>
-                                    <strong id="steel-total-length">600.00 m</strong>
-                                </div>
-                                <div class="result-row">
-                                    <span>Standard 12m Bars:</span>
-                                    <strong id="steel-stock-bars">50 Bars</strong>
-                                </div>
-                                <div class="result-grid">
-                                    <div class="res-item" style="grid-column: span 3;">
-                                        <i class="fa-solid fa-weight-hanging"></i>
-                                        <span>Estimated Total Weight</span>
-                                        <h4 id="steel-calc-weight">532.8 kg</h4>
-                                        <p id="steel-calc-tons">(0.53 Metric Tons)</p>
-                                    </div>
-                                </div>
-                                <div style="margin-top: 16px;">
-                                    <button class="primary-btn" id="add-steel-item-btn" type="button" style="width: 100%; justify-content: center; margin-top: 0;">
-                                        <i class="fa-solid fa-plus"></i> Add to Rebar List
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Combined Material List Schedule -->
-                    <div class="pdf-results-box margin-top">
-                        <div class="pdf-results-header" style="padding: 12px 18px; border: none; margin-bottom: 12px; background: rgba(255,255,255,0.02);">
-                            <div>
-                                <h3>Rebar Estimation Schedule (Combined Material List)</h3>
-                                <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Calculate multiple sizes/lengths of bars together</p>
-                            </div>
-                            <button class="action-btn secondary" id="clear-steel-list-btn" type="button">
-                                <i class="fa-solid fa-trash-can"></i> Clear List
-                            </button>
-                        </div>
-                        <div class="extracted-table-container">
-                            <table class="data-table" id="steel-list-table">
-                                <thead>
-                                    <tr>
-                                        <th>Description</th>
-                                        <th>Diameter</th>
-                                        <th>Specifications / Formula Details</th>
-                                        <th>Total Length</th>
-                                        <th>Total Weight (kg)</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr id="steel-list-placeholder">
-                                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">
-                                            No rebars added to the list. Use inputs above and click "Add to Rebar List".
-                                        </td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr style="border-top: 2px solid var(--primary); font-weight: 700; font-size: 14px;">
-                                        <td colspan="4" style="text-align: right; padding: 12px;">Grand Total Weight:</td>
-                                        <td id="steel-list-grand-weight" style="padding: 12px; color: var(--primary);">0.0 kg (0.00 Metric Tons)</td>
-                                        <td></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- PAINT CALCULATOR -->
-                <section class="tab-panel" id="paint-panel">
-                    <div class="calculator-container">
-                        <div class="calculator-inputs">
-                            <h3>Wall Surface Area Details</h3>
-                            <form id="paint-form">
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="paint-length">Total Wall Length (meters)</label>
-                                        <input type="number" id="paint-length" value="15" step="0.1" min="0">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="paint-height">Wall Height (meters)</label>
-                                        <input type="number" id="paint-height" value="3.1" step="0.1" min="0">
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="paint-coats">Number of Coats</label>
-                                        <select id="paint-coats">
-                                            <option value="1">1 Coat (Touchup)</option>
-                                            <option value="2" selected>2 Coats (Standard)</option>
-                                            <option value="3">3 Coats (Heavy coverage)</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="paint-coverage">Paint Coverage Ratio (sq ft per Liter)</label>
-                                        <input type="number" id="paint-coverage" value="100" min="10">
-                                    </div>
-                                </div>
-
-                                <h4>Deductions (Unpainted Area)</h4>
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="paint-deduct-doors">Doors (Qty)</label>
-                                        <input type="number" id="paint-deduct-doors" value="1" min="0">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="paint-deduct-windows">Windows (Qty)</label>
-                                        <input type="number" id="paint-deduct-windows" value="2" min="0">
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        
-                        <div class="calculator-visuals">
-                            <h3>Paint Roller Simulator</h3>
-                            <div class="visual-preview-box">
-                                <div class="paint-visual-render">
-                                    <div class="paint-swatch"></div>
-                                    <i class="fa-solid fa-paint-roller roller-icon"></i>
-                                </div>
-                            </div>
-                            <div class="results-box">
-                                <h3>Paint & Coating Summary</h3>
-                                <div class="result-row">
-                                    <span>Net Painted Area:</span>
-                                    <strong id="paint-net-area">41.90 m&sup2; (451 sq ft)</strong>
-                                </div>
-                                <div class="result-grid">
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-fill"></i>
-                                        <span>Paint Needed</span>
-                                        <h4 id="paint-gallons-calc">9.0 Liters</h4>
-                                        <p>Based on coats & coverage</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-brush"></i>
-                                        <span>Wall Primer</span>
-                                        <h4 id="paint-primer-calc">4.5 Liters</h4>
-                                        <p>1 coat recommended</p>
-                                    </div>
-                                    <div class="res-item">
-                                        <i class="fa-solid fa-box-open"></i>
-                                        <span>Wall Putty</span>
-                                        <h4 id="paint-putty-calc">83.8 kg</h4>
-                                        <p>(approx 2 kg/m&sup2;)</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- PDF ANALYZER PANEL -->
-                <section class="tab-panel" id="pdf-analyzer-panel">
-                    <div class="pdf-container">
-                        <div class="pdf-uploader-box" id="drop-zone">
-                            <i class="fa-solid fa-file-pdf pdf-upload-icon"></i>
-                            <h3>Upload Construction Document / BOQ Specification PDF</h3>
-                            <p>Drag and drop a PDF file here, or click to browse</p>
-                            <input type="file" id="pdf-input" accept=".pdf" style="display: none;">
-                            <span class="privacy-notice"><i class="fa-solid fa-shield-halved"></i> 100% Client-Side Processing. No files are uploaded to any server.</span>
-                        </div>
-
-                        <!-- Parsing Feedback -->
-                        <div class="pdf-processing-status" id="pdf-status" style="display: none;">
-                            <div class="spinner"></div>
-                            <span id="pdf-status-text">Parsing specification file ...</span>
-                        </div>
-
-                        <!-- Results Dashboard -->
-                        <div class="pdf-results-dashboard" id="pdf-results" style="display: none;">
-                            <div class="pdf-results-header">
-                                <div class="doc-meta">
-                                    <h4 id="pdf-doc-name">file_specification.pdf</h4>
-                                    <p><span id="pdf-doc-pages">0</span> pages parsed successfully</p>
-                                </div>
-                                <button class="action-btn" id="save-pdf-takeoff">
-                                    <i class="fa-solid fa-square-plus"></i> Import Quantities to Session
-                                </button>
-                            </div>
-
-                            <div class="grid-layout cols-2">
-                                <!-- Identified Declarations -->
-                                <div class="pdf-results-box">
-                                    <h3>Extracted Structural Quantities</h3>
-                                    <p class="section-desc">Identified areas, volumes, and weights from document pages</p>
-                                    
-                                    <div class="extracted-table-container">
-                                        <table class="data-table" id="extracted-quantities-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Description / Context</th>
-                                                    <th>Value</th>
-                                                    <th>Confidence</th>
-                                                    <th>Actions</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <!-- Dynamic content -->
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                <!-- Material Projections -->
-                                <div class="pdf-results-box">
-                                    <h3>Projected Resource Requirements</h3>
-                                    <p class="section-desc">Extrapolated raw materials based on parsed volumes/areas</p>
-                                    
-                                    <div class="projected-materials-grid" id="pdf-material-projection">
-                                        <!-- Dynamic projection results -->
-                                        <div class="no-data-placeholder">
-                                            <p>No materials projected. Select or verify extracted parameters on the left.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </main>
-    </div>
-        </div>
-    </section>
 
     <!-- Premium Materials & Trusted Brands Section -->
     <section class="brands-section" id="brands">
@@ -1565,30 +743,30 @@
                                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <defs>
                                     <linearGradient id="gold1" x1="0%" y1="0%" x2="100%" y2="100%">
-                                      <stop offset="0%" stop-color="#FFD700" />
-                                      <stop offset="100%" stop-color="#FF8C00" />
+                                      <stop offset="0%" stop-color="#F59E0B" />
+                                      <stop offset="100%" stop-color="#D97706" />
                                     </linearGradient>
                                   </defs>
-                                  <line x1="10" y1="50" x2="90" y2="50" stroke="#333333" stroke-width="0.5" stroke-dasharray="2 2" />
-                                  <line x1="50" y1="10" x2="50" y2="90" stroke="#333333" stroke-width="0.5" stroke-dasharray="2 2" />
+                                  <line x1="10" y1="50" x2="90" y2="50" stroke="#94A3B8" stroke-width="0.5" stroke-dasharray="2 2" />
+                                  <line x1="50" y1="10" x2="50" y2="90" stroke="#94A3B8" stroke-width="0.5" stroke-dasharray="2 2" />
                                   <circle cx="50" cy="50" r="30" stroke="url(#gold1)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.8" />
                                   <circle cx="50" cy="50" r="10" stroke="url(#gold1)" stroke-width="1" opacity="0.5" />
                                   <circle cx="50" cy="50" r="2" fill="url(#gold1)" />
-                                  <path d="M25 75 L75 75 L50 30 Z" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" opacity="0.9" />
-                                  <path d="M35 70 L65 70 L50 44 Z" stroke="#FFFFFF" stroke-width="1" stroke-linejoin="round" opacity="0.6" />
-                                  <line x1="30" y1="75" x2="30" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
-                                  <line x1="35" y1="75" x2="35" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
-                                  <line x1="40" y1="75" x2="40" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
-                                  <line x1="45" y1="75" x2="45" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
-                                  <line x1="55" y1="75" x2="55" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
-                                  <line x1="60" y1="75" x2="60" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
-                                  <line x1="65" y1="75" x2="65" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
-                                  <line x1="70" y1="75" x2="70" y2="78" stroke="#FFFFFF" stroke-width="0.75" />
+                                  <path d="M25 75 L75 75 L50 30 Z" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round" opacity="0.9" />
+                                  <path d="M35 70 L65 70 L50 44 Z" stroke="#1E293B" stroke-width="1" stroke-linejoin="round" opacity="0.6" />
+                                  <line x1="30" y1="75" x2="30" y2="78" stroke="#1E293B" stroke-width="0.75" />
+                                  <line x1="35" y1="75" x2="35" y2="78" stroke="#1E293B" stroke-width="0.75" />
+                                  <line x1="40" y1="75" x2="40" y2="78" stroke="#1E293B" stroke-width="0.75" />
+                                  <line x1="45" y1="75" x2="45" y2="78" stroke="#1E293B" stroke-width="0.75" />
+                                  <line x1="55" y1="75" x2="55" y2="78" stroke="#1E293B" stroke-width="0.75" />
+                                  <line x1="60" y1="75" x2="60" y2="78" stroke="#1E293B" stroke-width="0.75" />
+                                  <line x1="65" y1="75" x2="65" y2="78" stroke="#1E293B" stroke-width="0.75" />
+                                  <line x1="70" y1="75" x2="70" y2="78" stroke="#1E293B" stroke-width="0.75" />
                                   <text x="54" y="24" fill="url(#gold1)" font-family="monospace" font-size="6" font-weight="bold">BM.01</text>
-                                  <text x="18" y="87" fill="#888888" font-family="monospace" font-size="5">X: 21.39</text>
-                                  <text x="60" y="87" fill="#888888" font-family="monospace" font-size="5">Y: 45.12</text>
+                                  <text x="18" y="87" fill="#475569" font-family="monospace" font-size="5">X: 21.39</text>
+                                  <text x="60" y="87" fill="#475569" font-family="monospace" font-size="5">Y: 45.12</text>
                                   <line x1="50" y1="50" x2="80" y2="20" stroke="url(#gold1)" stroke-width="1.2" stroke-dasharray="1 1" />
-                                  <circle cx="80" cy="20" r="3" fill="#FF8C00" opacity="0.8" />
+                                  <circle cx="80" cy="20" r="3" fill="#D97706" opacity="0.8" />
                                 </svg>
                             </div>
                         </div>
@@ -1608,30 +786,30 @@
                                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <defs>
                                     <linearGradient id="gold2" x1="0%" y1="0%" x2="100%" y2="100%">
-                                      <stop offset="0%" stop-color="#FFD700" />
-                                      <stop offset="100%" stop-color="#FF8C00" />
+                                      <stop offset="0%" stop-color="#F59E0B" />
+                                      <stop offset="100%" stop-color="#D97706" />
                                     </linearGradient>
                                   </defs>
-                                  <line x1="10" y1="35" x2="90" y2="35" stroke="#444444" stroke-width="1" />
-                                  <line x1="10" y1="35" x2="25" y2="55" stroke="#333333" stroke-width="1" stroke-dasharray="2 2" />
-                                  <line x1="90" y1="35" x2="75" y2="55" stroke="#333333" stroke-width="1" stroke-dasharray="2 2" />
-                                  <line x1="25" y1="55" x2="75" y2="55" stroke="#444444" stroke-width="1" />
-                                  <rect x="25" y="78" width="50" height="6" fill="#2A2A2A" stroke="#555555" stroke-width="0.75" />
-                                  <circle cx="30" cy="81" r="0.75" fill="#888888" />
-                                  <circle cx="45" cy="82" r="1" fill="#888888" />
-                                  <circle cx="55" cy="80" r="0.75" fill="#888888" />
-                                  <circle cx="68" cy="82" r="1.2" fill="#888888" />
-                                  <path d="M30 78 L30 65 L70 65 L70 78 Z" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" />
+                                  <line x1="10" y1="35" x2="90" y2="35" stroke="#64748B" stroke-width="1" />
+                                  <line x1="10" y1="35" x2="25" y2="55" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2 2" />
+                                  <line x1="90" y1="35" x2="75" y2="55" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2 2" />
+                                  <line x1="25" y1="55" x2="75" y2="55" stroke="#64748B" stroke-width="1" />
+                                  <rect x="25" y="78" width="50" height="6" fill="#E2E8F0" stroke="#475569" stroke-width="0.75" />
+                                  <circle cx="30" cy="81" r="0.75" fill="#475569" />
+                                  <circle cx="45" cy="82" r="1" fill="#475569" />
+                                  <circle cx="55" cy="80" r="0.75" fill="#475569" />
+                                  <circle cx="68" cy="82" r="1.2" fill="#475569" />
+                                  <path d="M30 78 L30 65 L70 65 L70 78 Z" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round" />
                                   <line x1="33" y1="74" x2="67" y2="74" stroke="url(#gold2)" stroke-width="1" />
                                   <line x1="33" y1="70" x2="67" y2="70" stroke="url(#gold2)" stroke-width="1" />
                                   <line x1="46" y1="82" x2="46" y2="20" stroke="url(#gold2)" stroke-width="1.5" />
                                   <line x1="54" y1="82" x2="54" y2="20" stroke="url(#gold2)" stroke-width="1.5" />
-                                  <line x1="46" y1="30" x2="54" y2="30" stroke="#FFFFFF" stroke-width="0.8" />
-                                  <line x1="46" y1="42" x2="54" y2="42" stroke="#FFFFFF" stroke-width="0.8" />
-                                  <line x1="46" y1="54" x2="54" y2="54" stroke="#FFFFFF" stroke-width="0.8" />
-                                  <path d="M15 42 L15 52" stroke="#666666" stroke-width="0.8" />
-                                  <path d="M13 50 L15 53 L17 50" stroke="#666666" stroke-width="0.8" />
-                                  <text x="10" y="62" fill="#666666" font-family="monospace" font-size="5">D: 1.5m</text>
+                                  <line x1="46" y1="30" x2="54" y2="30" stroke="#1E293B" stroke-width="0.8" />
+                                  <line x1="46" y1="42" x2="54" y2="42" stroke="#1E293B" stroke-width="0.8" />
+                                  <line x1="46" y1="54" x2="54" y2="54" stroke="#1E293B" stroke-width="0.8" />
+                                  <path d="M15 42 L15 52" stroke="#475569" stroke-width="0.8" />
+                                  <path d="M13 50 L15 53 L17 50" stroke="#475569" stroke-width="0.8" />
+                                  <text x="10" y="62" fill="#475569" font-family="monospace" font-size="5">D: 1.5m</text>
                                 </svg>
                             </div>
                         </div>
@@ -1651,11 +829,11 @@
                                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <defs>
                                     <linearGradient id="gold3" x1="0%" y1="0%" x2="100%" y2="100%">
-                                      <stop offset="0%" stop-color="#FFD700" />
-                                      <stop offset="100%" stop-color="#FF8C00" />
+                                      <stop offset="0%" stop-color="#F59E0B" />
+                                      <stop offset="100%" stop-color="#D97706" />
                                     </linearGradient>
                                   </defs>
-                                  <line x1="10" y1="85" x2="90" y2="85" stroke="#444444" stroke-width="1" />
+                                  <line x1="10" y1="85" x2="90" y2="85" stroke="#64748B" stroke-width="1" />
                                   <line x1="42" y1="85" x2="42" y2="10" stroke="url(#gold3)" stroke-width="1.8" />
                                   <line x1="48" y1="85" x2="48" y2="10" stroke="url(#gold3)" stroke-width="1.8" />
                                   <line x1="54" y1="85" x2="54" y2="10" stroke="url(#gold3)" stroke-width="1.8" />
@@ -1665,10 +843,10 @@
                                   <rect x="40" y="56" width="16" height="2" rx="0.5" fill="url(#gold3)" stroke="url(#gold3)" stroke-width="0.5" />
                                   <rect x="40" y="68" width="16" height="2" rx="0.5" fill="url(#gold3)" stroke="url(#gold3)" stroke-width="0.5" />
                                   <rect x="40" y="80" width="16" height="2" rx="0.5" fill="url(#gold3)" stroke="url(#gold3)" stroke-width="0.5" />
-                                  <line x1="68" y1="15" x2="68" y2="70" stroke="#FFFFFF" stroke-width="0.8" stroke-dasharray="2 1" />
-                                  <path d="M68 70 L65 73 L68 78 L71 73 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.5" />
-                                  <text x="73" y="76" fill="#888888" font-family="monospace" font-size="5">90.0&deg;</text>
-                                  <rect x="36" y="25" width="24" height="60" stroke="#FFFFFF" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.6" />
+                                  <line x1="68" y1="15" x2="68" y2="70" stroke="#1E293B" stroke-width="0.8" stroke-dasharray="2 1" />
+                                  <path d="M68 70 L65 73 L68 78 L71 73 Z" fill="#1E293B" stroke="#1E293B" stroke-width="0.5" />
+                                  <text x="73" y="76" fill="#475569" font-family="monospace" font-size="5">90.0&deg;</text>
+                                  <rect x="36" y="25" width="24" height="60" stroke="#1E293B" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.6" />
                                   <path d="M28 45 Q32 48 28 51" stroke="url(#gold3)" stroke-width="1.2" opacity="0.6" />
                                   <path d="M25 43 Q31 48 25 53" stroke="url(#gold3)" stroke-width="0.8" opacity="0.3" />
                                 </svg>
@@ -1690,14 +868,14 @@
                                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <defs>
                                     <linearGradient id="gold4" x1="0%" y1="0%" x2="100%" y2="100%">
-                                      <stop offset="0%" stop-color="#FFD700" />
-                                      <stop offset="100%" stop-color="#FF8C00" />
+                                      <stop offset="0%" stop-color="#F59E0B" />
+                                      <stop offset="100%" stop-color="#D97706" />
                                     </linearGradient>
                                   </defs>
-                                  <line x1="20" y1="85" x2="20" y2="55" stroke="#555555" stroke-width="1.5" />
-                                  <line x1="50" y1="85" x2="50" y2="55" stroke="#555555" stroke-width="1.5" />
-                                  <line x1="80" y1="85" x2="80" y2="55" stroke="#555555" stroke-width="1.5" />
-                                  <line x1="10" y1="55" x2="90" y2="55" stroke="#666666" stroke-width="2.5" />
+                                  <line x1="20" y1="85" x2="20" y2="55" stroke="#475569" stroke-width="1.5" />
+                                  <line x1="50" y1="85" x2="50" y2="55" stroke="#475569" stroke-width="1.5" />
+                                  <line x1="80" y1="85" x2="80" y2="55" stroke="#475569" stroke-width="1.5" />
+                                  <line x1="10" y1="55" x2="90" y2="55" stroke="#475569" stroke-width="2.5" />
                                   <path d="M15 45 L85 45" stroke="url(#gold4)" stroke-width="1" />
                                   <path d="M15 48 L85 48" stroke="url(#gold4)" stroke-width="1" />
                                   <path d="M15 51 L85 51" stroke="url(#gold4)" stroke-width="1" />
@@ -1706,13 +884,13 @@
                                   <line x1="51" y1="42" x2="51" y2="54" stroke="url(#gold4)" stroke-width="1" />
                                   <line x1="64" y1="42" x2="64" y2="54" stroke="url(#gold4)" stroke-width="1" />
                                   <line x1="77" y1="42" x2="77" y2="54" stroke="url(#gold4)" stroke-width="1" />
-                                  <path d="M10 32 Q35 25 55 42 T90 35" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" />
-                                  <circle cx="55" cy="42" r="2" fill="#FFFFFF" />
-                                  <text x="50" y="20" fill="#888888" font-family="monospace" font-size="5">PVC CONDUIT</text>
-                                  <line x1="8" y1="45" x2="8" y2="55" stroke="#FFFFFF" stroke-width="0.8" />
-                                  <line x1="6" y1="45" x2="10" y2="45" stroke="#FFFFFF" stroke-width="0.8" />
-                                  <line x1="6" y1="55" x2="10" y2="55" stroke="#FFFFFF" stroke-width="0.8" />
-                                  <text x="3" y="38" fill="#FFFFFF" font-family="monospace" font-size="5">125mm</text>
+                                  <path d="M10 32 Q35 25 55 42 T90 35" stroke="#1E293B" stroke-width="1.2" stroke-linecap="round" />
+                                  <circle cx="55" cy="42" r="2" fill="#1E293B" />
+                                  <text x="50" y="20" fill="#475569" font-family="monospace" font-size="5">PVC CONDUIT</text>
+                                  <line x1="8" y1="45" x2="8" y2="55" stroke="#1E293B" stroke-width="0.8" />
+                                  <line x1="6" y1="45" x2="10" y2="45" stroke="#1E293B" stroke-width="0.8" />
+                                  <line x1="6" y1="55" x2="10" y2="55" stroke="#1E293B" stroke-width="0.8" />
+                                  <text x="3" y="38" fill="#1E293B" font-family="monospace" font-size="5">125mm</text>
                                 </svg>
                             </div>
                         </div>
@@ -1732,30 +910,30 @@
                                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <defs>
                                     <linearGradient id="gold5" x1="0%" y1="0%" x2="100%" y2="100%">
-                                      <stop offset="0%" stop-color="#FFD700" />
-                                      <stop offset="100%" stop-color="#FF8C00" />
+                                      <stop offset="0%" stop-color="#F59E0B" />
+                                      <stop offset="100%" stop-color="#D97706" />
                                     </linearGradient>
                                   </defs>
-                                  <line x1="5" y1="85" x2="95" y2="85" stroke="#444444" stroke-width="1" />
-                                  <rect x="15" y="78" width="20" height="7" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <rect x="37" y="78" width="20" height="7" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <rect x="59" y="78" width="20" height="7" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <rect x="5" y="70" width="18" height="8" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <rect x="25" y="70" width="20" height="8" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <rect x="47" y="70" width="20" height="8" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <rect x="69" y="70" width="18" height="8" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <rect x="12" y="62" width="20" height="8" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
+                                  <line x1="5" y1="85" x2="95" y2="85" stroke="#64748B" stroke-width="1" />
+                                  <rect x="15" y="78" width="20" height="7" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <rect x="37" y="78" width="20" height="7" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <rect x="59" y="78" width="20" height="7" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <rect x="5" y="70" width="18" height="8" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <rect x="25" y="70" width="20" height="8" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <rect x="47" y="70" width="20" height="8" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <rect x="69" y="70" width="18" height="8" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <rect x="12" y="62" width="20" height="8" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
                                   <rect x="34" y="62" width="20" height="8" fill="url(#gold5)" stroke="url(#gold5)" stroke-width="0.8" opacity="0.9" />
                                   <rect x="56" y="62" width="20" height="8" fill="url(#gold5)" stroke="url(#gold5)" stroke-width="0.8" opacity="0.9" />
                                   <rect x="22" y="54" width="20" height="8" fill="url(#gold5)" stroke="url(#gold5)" stroke-width="0.8" />
                                   <rect x="44" y="54" width="20" height="8" fill="url(#gold5)" stroke="url(#gold5)" stroke-width="0.8" />
-                                  <path d="M68 40 L82 32 L86 42 L72 50 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.8" />
-                                  <path d="M84 34 L92 28" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+                                  <path d="M68 40 L82 32 L86 42 L72 50 Z" fill="#1E293B" stroke="#1E293B" stroke-width="0.8" />
+                                  <path d="M84 34 L92 28" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
                                   <circle cx="92" cy="28" r="1.5" fill="url(#gold5)" />
                                   <path d="M66 52 Q62 55 64 58 T68 53 Z" fill="url(#gold5)" opacity="0.8" />
-                                  <rect x="15" y="32" width="40" height="6" rx="1" fill="#2E2E2E" stroke="#888888" stroke-width="0.8" />
+                                  <rect x="15" y="32" width="40" height="6" rx="1" fill="#CBD5E1" stroke="#475569" stroke-width="0.8" />
                                   <rect x="32" y="34" width="6" height="2" fill="url(#gold5)" />
-                                  <circle cx="35" cy="35" r="0.7" fill="#121212" />
+                                  <circle cx="35" cy="35" r="0.7" fill="#0F172A" />
                                 </svg>
                             </div>
                         </div>
@@ -1775,18 +953,18 @@
                                 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <defs>
                                     <linearGradient id="gold6" x1="0%" y1="0%" x2="100%" y2="100%">
-                                      <stop offset="0%" stop-color="#FFD700" />
-                                      <stop offset="100%" stop-color="#FF8C00" />
+                                      <stop offset="0%" stop-color="#F59E0B" />
+                                      <stop offset="100%" stop-color="#D97706" />
                                     </linearGradient>
                                   </defs>
                                   <path d="M50 15 C62 15 75 12 75 12 C75 35 68 62 50 78 C32 62 25 35 25 12 C25 12 38 15 50 15 Z" stroke="url(#gold6)" stroke-width="1.8" stroke-linejoin="round" />
-                                  <path d="M50 20 C60 20 70 17 70 17 C70 36 64 58 50 72 C36 58 30 36 30 17 C30 17 40 20 50 20 Z" stroke="#FFFFFF" stroke-width="0.8" stroke-linejoin="round" opacity="0.4" />
+                                  <path d="M50 20 C60 20 70 17 70 17 C70 36 64 58 50 72 C36 58 30 36 30 17 C30 17 40 20 50 20 Z" stroke="#1E293B" stroke-width="0.8" stroke-linejoin="round" opacity="0.4" />
                                   <path d="M38 45 L47 54 L64 34" stroke="url(#gold6)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                                  <rect x="10" y="62" width="16" height="16" rx="1.5" fill="#1E1E1E" stroke="#555555" stroke-width="0.8" />
-                                  <line x1="10" y1="70" x2="26" y2="70" stroke="#333333" stroke-width="0.8" />
-                                  <line x1="18" y1="62" x2="18" y2="78" stroke="#333333" stroke-width="0.8" />
-                                  <text x="12" y="73" fill="#888888" font-family="monospace" font-size="4">QC</text>
-                                  <text x="35" y="87" fill="#FFFFFF" font-family="monospace" font-size="6" font-weight="bold">IS 456 COMPLIANT</text>
+                                  <rect x="10" y="62" width="16" height="16" rx="1.5" fill="#E2E8F0" stroke="#475569" stroke-width="0.8" />
+                                  <line x1="10" y1="70" x2="26" y2="70" stroke="#94A3B8" stroke-width="0.8" />
+                                  <line x1="18" y1="62" x2="18" y2="78" stroke="#94A3B8" stroke-width="0.8" />
+                                  <text x="12" y="73" fill="#475569" font-family="monospace" font-size="4">QC</text>
+                                  <text x="35" y="87" fill="#1E293B" font-family="monospace" font-size="6" font-weight="bold">IS 456 COMPLIANT</text>
                                   <text x="36" y="93" fill="url(#gold6)" font-family="monospace" font-size="5" letter-spacing="0.1em">M25 GRADE PASSED</text>
                                 </svg>
                             </div>
@@ -1823,8 +1001,7 @@
 
                 <article class="portfolio-item ongoing" data-category="ongoing" data-project-id="sector-12-vardaan">
                     <div class="portfolio-image-box portfolio-concept">
-                        <img src="assets/vardaan-concept.webp" alt="AI-generated architecture concept for Vardaan; not an actual site photo" width="960" height="720" loading="lazy" decoding="async">
-                        <span class="portfolio-concept-label">AI Concept Render · Not a Site Photo</span>
+                        <img src="assets/vardaan-concept.webp" alt="Sector 12 Project Vardaan elevation render" width="960" height="720" loading="lazy" decoding="async">
                         <div class="portfolio-concept-details">
                             <span class="project-tag">Ongoing site</span>
                             <h3>Sector 12 Project Vardaan</h3>
@@ -1834,8 +1011,7 @@
 
                 <article class="portfolio-item ongoing" data-category="ongoing" data-project-id="sector-30-aarambh">
                     <div class="portfolio-image-box portfolio-concept">
-                        <img src="assets/aarambh-concept.jpg" alt="AI-generated architecture concept for Aarambh; not an actual site photo" width="640" height="640" loading="lazy" decoding="async">
-                        <span class="portfolio-concept-label">AI Concept Render · Not a Site Photo</span>
+                        <img src="assets/aarambh-concept.jpg" alt="Sector 30 Project Aarambh elevation render" width="640" height="640" loading="lazy" decoding="async">
                         <div class="portfolio-concept-details">
                             <span class="project-tag">Ongoing site</span>
                             <h3>Sector 30 Project Aarambh</h3>
@@ -1843,26 +1019,8 @@
                     </div>
                 </article>
 
-                <!-- Project Card 5 (Structural / Ongoing) -->
-                <div class="portfolio-item ongoing engineering reveal reveal-delay-1" data-category="ongoing engineering" onclick="window.openSitePhotoModal('proj-5')" style="cursor: pointer;">
-                    <div class="portfolio-image-box">
-                        <img src="assets/sector12_drawing.webp" alt="Sector 12 elevation plan Naya Raipur duplex layout blueprint" width="715" height="800" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="project-tag" style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3);">
-                                <span class="pulse-dot" style="display:inline-block; margin-right:5px; background:#4ade80;"></span> LIVE ONGOING SITE
-                            </span>
-                            <h3>Sector 12 Elevation Plan (Naya Raipur)</h3>
-                            <p class="project-desc">Ongoing structural drafting and technical level height mapping (LVL +0" to +42') for a multi-story duplex shell.</p>
-                            <span class="project-more">
-                                View CAD Elevation &amp; Site Photos
-                                <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Project Card 6 (Residential / Ongoing Live Site) -->
-                <div class="portfolio-item ongoing residential reveal reveal-delay-2" data-category="ongoing residential" onclick="window.openSitePhotoModal('proj-1')" style="cursor: pointer;">
+                <!-- Project Card (Residential / Ongoing Live Site - Exterior Only) -->
+                <div class="portfolio-item ongoing residential reveal reveal-delay-2" data-category="ongoing residential">
                     <div class="portfolio-image-box">
                         <img src="assets/sector12_duplex.webp" alt="Sector 12 ongoing duplex villa construction Naya Raipur" width="796" height="815" loading="lazy">
                         <div class="portfolio-overlay">
@@ -1871,10 +1029,6 @@
                             </span>
                             <h3>Sector 12 Duplex Villa (Naya Raipur)</h3>
                             <p class="project-desc">Ongoing site supervision of a 3-story luxury duplex villa featuring wood framing facades, cantilever balconies, and modern lighting.</p>
-                            <span class="project-more">
-                                View Site Photos & Inspection Log
-                                <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
-                            </span>
                         </div>
                     </div>
                 </div>
@@ -2198,7 +1352,7 @@
             <div class="footer-about">
                 <div class="logo">
                     <div class="logo-symbol small-logo">
-                        <img src="assets/logo.webp" alt="Sketch Construction Logo" class="logo-img" width="1024" height="1024" loading="lazy">
+                        <img src="assets/logo.webp?v=5" alt="Sketch Construction Logo" class="logo-img" width="1024" height="1024" loading="lazy">
                     </div>
                     <div class="logo-text">
                         <span class="logo-title">SKETCH CONSTRUCTION</span>
@@ -2354,28 +1508,7 @@
                 engineer: "Er. Vikky Sharma",
                 description: "3-story luxury duplex villa construction featuring G+2 structural frame, cantilever balconies, and deep foundation engineered for local clay soils.",
                 coverImage: "assets/sector12_duplex.webp",
-                photos: [
-                    { url: "assets/sector12_duplex.webp", stageName: "G+2 Structural Frame Scaffolding", date: "Oct 02, 2026", caption: "Full shuttering and scaffolding setup prior to 2nd-floor slab casting. Centerline plumb-lines verified on-site." },
-                    { url: "assets/sector12_drawing.webp", stageName: "Structural Elevation Blueprint Verification", date: "Sep 25, 2026", caption: "Technical level height mapping (LVL +0' to +42') and column alignment checked according to architectural blueprints." },
-                    { url: "assets/hero_luxury.webp", stageName: "Upper Slab Concrete Casting & Vibration", date: "Sep 18, 2026", caption: "Monolithic slab pouring using M25 grade concrete mix and mechanical needle vibrators for zero honeycombing." },
-                    { url: "assets/concrete_material.webp", stageName: "BIS 456 M25 Slump & Concrete Cube Strength Check", date: "Sep 10, 2026", caption: "Slump cone test performed on-site for workability, and sample test cubes cast for 28-day compression testing." }
-                ]
-            },
-            {
-                id: "proj-5",
-                title: "Sector 12 Elevation Plan (Naya Raipur)",
-                location: "Sector 12, Naya Raipur, CG",
-                stage: "Architectural Elevation & Structural Drafting",
-                progress: 85,
-                date: "September 2026",
-                engineer: "Er. Vikky Sharma",
-                description: "Ongoing structural drafting and technical level height mapping (LVL +0' to +42') for a multi-story duplex shell.",
-                coverImage: "assets/sector12_drawing.webp",
-                blueprintUrl: "blueprint-viewer.html?project=sector12",
-                photos: [
-                    { url: "assets/sector12_drawing.webp", stageName: "Front Elevation CAD Drafting", date: "Sep 22, 2026", caption: "Detailed working drawing with cantilever balcony projections, sunshade depths, and floor levels mapped." },
-                    { url: "assets/sector12_duplex.webp", stageName: "Actual On-Site Execution Alignment", date: "Oct 05, 2026", caption: "Actual on-site civil frame matching CAD elevation dimensions to perfection." }
-                ]
+                photos: []
             }
         ];
 
@@ -2386,7 +1519,7 @@
         window.openSitePhotoModal = function(projectId) {
             const list = window.SKETCH_PROJECTS || DEFAULT_MODAL_PROJECTS;
             currentModalProject = list.find(function(p) { return p.id === projectId; }) || DEFAULT_MODAL_PROJECTS.find(function(p) { return p.id === projectId; });
-            if (!currentModalProject) return;
+            if (!currentModalProject || !Array.isArray(currentModalProject.photos) || currentModalProject.photos.length === 0) return;
 
             currentModalPhotoIdx = 0;
             const modal = document.getElementById('sitePhotoModal');
@@ -2495,8 +1628,8 @@
     })();
     </script>
 
-    <!-- Application Scripts (Cache-Busted v2.1.0) -->
-    <script type="module" src="app.js?v=2.1.4"></script>
+    <!-- Application Scripts (Cache-Busted v2.3.1) -->
+    <script type="module" src="app.js?v=2.3.1"></script>
 </body>
 </html>
 

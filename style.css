@@ -1,35 +1,39 @@
 /* 
 ========================================================================
-   SKETCH CONSTRUCTION - MODERN INDUSTRIAL STYLING
+   SKETCH CONSTRUCTION - CLEAN LIGHT & 3D ARCHITECTURAL STYLING
    Author: Antigravity AI
-   Color Palette: Deep Charcoal Gray, Stark White, Structural Amber/Gold
+   Color Palette: Crisp Alabaster White, Architectural Slate, Structural Amber
 ========================================================================
 */
 
 /* --- Google Fonts Import --- */
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-/* --- CSS Variables & Glassmorphism Tokens --- */
+/* --- CSS Variables & Clean Light 3D Tokens --- */
 :root {
-    --bg-dark: #0A0B0E;
-    --bg-surface: rgba(18, 20, 26, 0.75);
-    --bg-surface-elevated: rgba(26, 30, 40, 0.85);
-    --glass-bg: rgba(18, 22, 32, 0.6);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-border-hover: rgba(255, 184, 0, 0.45);
-    --glass-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.45);
+    --bg-dark: #FAFAF8;
+    --bg-surface: rgba(255, 255, 255, 0.96);
+    --bg-surface-elevated: #FFFFFF;
+    --glass-bg: rgba(255, 255, 255, 0.90);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-border-hover: rgba(217, 119, 6, 0.35);
+    --glass-shadow: 0 24px 48px -14px rgba(15, 23, 42, 0.10), 0 4px 14px rgba(15, 23, 42, 0.04);
     
-    --primary: #FFB800; /* Safety Amber / Structural Gold */
-    --primary-hover: #FFC425;
-    --primary-glow: rgba(255, 184, 0, 0.25);
-    --primary-rgb: 255, 184, 0;
+    --primary: #D97706; /* Architectural Terracotta-Amber */
+    --primary-hover: #B45309;
+    --primary-glow: rgba(217, 119, 6, 0.16);
+    --primary-rgb: 217, 119, 6;
     
-    --text-primary: #FFFFFF;
-    --text-secondary: #94A3B8;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
     --text-muted: #64748B;
     
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-accent: rgba(255, 184, 0, 0.25);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-accent: rgba(217, 119, 6, 0.28);
+    
+    --shadow-3d-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 36px -12px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-3d-hover: 0 4px 8px rgba(15, 23, 42, 0.05), 0 26px 52px -12px rgba(15, 23, 42, 0.15), inset 0 1px 0 #FFFFFF;
+    --shadow-3d-btn: 0 8px 20px -4px rgba(217, 119, 6, 0.32), 0 2px 4px rgba(15, 23, 42, 0.08);
     
     --font-heading: 'Outfit', sans-serif;
     --font-technical: 'Space Grotesk', sans-serif;
@@ -38,9 +42,9 @@
     --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     
-    --border-radius-sm: 6px;
-    --border-radius-md: 12px;
-    --border-radius-lg: 20px;
+    --border-radius-sm: 8px;
+    --border-radius-md: 14px;
+    --border-radius-lg: 22px;
     
     --container-max-width: 1200px;
     --header-height: 80px;
@@ -5170,4 +5174,1066 @@ button, input, select, textarea {
     background: linear-gradient(transparent, rgba(8, 9, 12, .96));
     color: white;
 }
-.homepage .portfolio-concept-details h3 { margin: 7px 0 0; font-size: 20px; }
+.homepage .portfolio-concept-details h3 { margin: 7px 0 0; font-size: 20px; color: #FFFFFF; }
+
+/* ========================================================================
+   CLEAN LIGHT & 3D ARCHITECTURAL DESIGN SYSTEM OVERRIDE
+   ======================================================================== */
+
+html,
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+}
+
+/* --- Announcement Bar & Light Frosted Navigation --- */
+.announcement-bar {
+    background: linear-gradient(90deg, #F1F5F9 0%, #FFFFFF 50%, #F1F5F9 100%);
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.phone-link {
+    color: #B45309;
+}
+
+.phone-link:hover {
+    color: var(--text-primary);
+    text-shadow: none;
+}
+
+.highlight-badge {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border: 1px solid rgba(217, 119, 6, 0.25);
+}
+
+.live-sites-badge {
+    background-color: #ECFDF5;
+    color: #065F46;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.live-sites-badge strong {
+    color: #047857;
+}
+
+.main-header {
+    background-color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+}
+
+.main-header.scrolled {
+    background-color: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.09);
+}
+
+.logo-symbol {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 14px !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+.logo-symbol.small-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px !important;
+}
+
+.logo-img {
+    object-fit: contain;
+}
+
+.logo-title {
+    color: var(--text-primary);
+}
+
+.nav-link {
+    color: var(--text-secondary);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--primary);
+}
+
+.mobile-toggle .bar {
+    background-color: var(--text-primary);
+}
+
+/* --- Refined Architectural & PropTech 3D Buttons --- */
+.btn-primary,
+.btn-hero-primary,
+.primary-btn {
+    background: linear-gradient(135deg, #E06D1B 0%, #C2570D 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(194, 87, 13, 0.35) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--shadow-3d-btn) !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.2s ease;
+    transform: translateY(0);
+}
+
+.btn-primary:hover,
+.btn-hero-primary:hover,
+.primary-btn:hover {
+    background: linear-gradient(135deg, #EB7A28 0%, #D97706 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -6px rgba(217, 119, 6, 0.38), 0 4px 8px rgba(15, 23, 42, 0.1) !important;
+}
+
+.btn-primary:active,
+.btn-hero-primary:active,
+.primary-btn:active {
+    transform: translateY(0);
+}
+
+.btn-outline,
+.btn-hero-secondary,
+.homepage .main-header .nav-btn {
+    background: #FFFFFF;
+    color: #0F172A !important;
+    border: 1px solid rgba(15, 23, 42, 0.15);
+    border-radius: 10px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.btn-outline:hover,
+.btn-hero-secondary:hover,
+.homepage .main-header .nav-btn:hover {
+    background: #0F172A;
+    color: #FFFFFF !important;
+    border-color: #0F172A;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.22);
+}
+
+/* --- Editorial Hero Trust Strip & 3D Floating Architectural Stage --- */
+.hero-trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    font-family: var(--font-technical);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.hero-trust-strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-trust-strip i {
+    color: #D97706;
+    font-size: 14px;
+}
+
+.hero-3d-stage {
+    position: relative;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+    padding: 16px 8px;
+}
+
+.hero-3d-chip {
+    position: absolute;
+    z-index: 25;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    border-radius: 12px;
+    padding: 10px 16px;
+    box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.16), inset 0 1px 0 #FFFFFF;
+    font-family: var(--font-technical);
+    font-size: 12px;
+    color: #0F172A;
+    pointer-events: none;
+    transform: translateZ(34px);
+}
+
+.hero-3d-chip-top {
+    top: 4px;
+    left: -12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.hero-3d-chip-top .chip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.hero-3d-chip-bottom {
+    bottom: 2px;
+    right: -10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-left: 3px solid #D97706;
+}
+
+.hero-3d-chip-bottom strong {
+    font-size: 13px;
+    color: #0F172A;
+}
+
+.hero-3d-chip-bottom span {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+    .hero-trust-strip {
+        justify-content: center;
+        gap: 10px 16px;
+        font-size: 12px;
+    }
+
+    .hero-3d-stage {
+        padding: 8px 0;
+    }
+
+    .hero-3d-chip {
+        display: none;
+    }
+}
+
+/* --- 3D Light Hero Section & Perspective Blueprint Grid --- */
+.hero-section {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.12) 0%, transparent 44%),
+        radial-gradient(circle at 86% 22%, rgba(59, 130, 246, 0.09) 0%, transparent 46%),
+        linear-gradient(180deg, #FFFFFF 0%, #F4F7FB 100%);
+    perspective: 1400px;
+}
+
+.blueprint-grid {
+    background-image:
+        linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(rgba(217, 119, 6, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 119, 6, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px, 44px 44px, 176px 176px, 176px 176px;
+}
+
+.tagline-badge {
+    background: #FFFFFF;
+    color: #9A3412;
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.hero-content h1,
+.hero-title {
+    color: #0F172A !important;
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    -webkit-text-fill-color: #0F172A !important;
+}
+
+.accent-text,
+.gold-text,
+.gold-gradient,
+.hero-content h1 .accent-text,
+.tender-info h2 .accent-text,
+.section-title .accent-text,
+.gradient-text {
+    background: linear-gradient(135deg, #9A3412 0%, #C2570D 50%, #D97706 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: none !important;
+}
+
+.hero-lead {
+    color: var(--text-secondary);
+}
+
+.hero-visual {
+    perspective: 1400px;
+}
+
+.split-slider-container {
+    background: #FFFFFF;
+    padding: 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow:
+        0 28px 60px -16px rgba(15, 23, 42, 0.22),
+        0 8px 20px -6px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 #FFFFFF;
+    transform: perspective(1400px) rotateY(-4deg) rotateX(1.5deg);
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+}
+
+.split-slider-container:hover {
+    transform: perspective(1400px) rotateY(0deg) rotateX(0deg) translateY(-4px);
+    box-shadow:
+        0 34px 70px -14px rgba(15, 23, 42, 0.24),
+        0 10px 24px -6px rgba(217, 119, 6, 0.14);
+}
+
+.split-slider-container .slide img {
+    border-radius: 14px;
+}
+
+.slide-label {
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--text-primary);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(8px);
+}
+
+.reality-label {
+    background: rgba(255, 251, 235, 0.95);
+    color: #92400E;
+    border-color: rgba(217, 119, 6, 0.35);
+}
+
+.handle-button {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    color: #FFFFFF;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+}
+
+.handle-arrow {
+    fill: #FFFFFF;
+}
+
+/* --- Alternating Light Architectural Bands --- */
+.compliance-section,
+.services-section,
+.workflow-section,
+.testimonials-section,
+.maps-section,
+.brands-section {
+    background: #F3F4F6 !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.05);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.about-section,
+.calculator-section,
+.portfolio-section,
+.faq-section,
+.tender-section {
+    background: #FAFAF8 !important;
+}
+
+.section-title,
+.tender-info h2,
+.about-header h2,
+.maps-info h2 {
+    color: #0F172A !important;
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    -webkit-text-fill-color: #0F172A !important;
+}
+
+.logo-subtitle,
+.footer-contact strong,
+.testimonial-author h3,
+.testimonial-author h5,
+.step-card-info h3,
+.step-card-info h4,
+.faq-question,
+.modal-header h3,
+.cat-label,
+.pkg-price,
+.rates-spec-table th,
+.rates-spec-table td.highlight-spec {
+    color: #0F172A !important;
+}
+
+.inspection-card p {
+    color: #475569 !important;
+}
+
+.phone-link:hover {
+    color: #0F172A !important;
+}
+
+.rates-spec-table th {
+    background: #F8FAFC !important;
+}
+
+.rates-spec-table tr:hover td {
+    background: #F8FAFC !important;
+}
+
+.featured-pkg .pkg-price {
+    color: #B45309 !important;
+    text-shadow: none !important;
+}
+
+.featured-tag {
+    color: #FFFFFF !important;
+}
+
+.section-subtitle {
+    color: var(--text-secondary);
+}
+
+/* --- Clean 3D Ambient Elevation Cards (No heavy cartoon borders) --- */
+.compliance-card,
+.pillar-card,
+.service-card,
+.brand-card,
+.step-card,
+.testimonial-card,
+.faq-item,
+.contact-card,
+.engineer-pledge-card,
+.engineering-codes-box,
+.calculator-box,
+.tender-form-box,
+.homeowner-links a {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: var(--shadow-3d-card) !important;
+    transform-style: preserve-3d;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+}
+
+.compliance-card:hover,
+.pillar-card:hover,
+.service-card:hover,
+.brand-card:hover,
+.step-card:hover,
+.testimonial-card:hover,
+.contact-card:hover,
+.homeowner-links a:hover {
+    border-color: rgba(217, 119, 6, 0.32) !important;
+    box-shadow: var(--shadow-3d-hover) !important;
+    transform: translateY(-5px);
+}
+
+.compliance-card h2,
+.pillar-body h3,
+.service-card h3,
+.brand-info h3,
+.step-card-info h3,
+.testimonial-author h3,
+.contact-card h3,
+.calc-outputs h3,
+.tender-info h2 {
+    color: var(--text-primary);
+}
+
+.comp-icon-box,
+.service-icon,
+.brand-icon-wrapper {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+    border: 1px solid rgba(217, 119, 6, 0.25) !important;
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 10px rgba(217, 119, 6, 0.1);
+}
+
+.pillar-number {
+    color: var(--primary);
+    text-shadow: 0 2px 10px rgba(217, 119, 6, 0.14);
+}
+
+.service-specs span,
+.brand-tag,
+.footer-certs .cert-tag {
+    background: #FFFBEB !important;
+    color: #B45309 !important;
+    border: 1px solid rgba(217, 119, 6, 0.24) !important;
+}
+
+.service-card:hover .service-specs span,
+.brand-card:hover .brand-tag {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+    border-color: var(--primary) !important;
+}
+
+.about-image-wrapper {
+    background: #FFFFFF;
+    padding: 8px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: var(--shadow-3d-card);
+}
+
+.about-experience-badge {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+    color: #FFFFFF !important;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.2) !important;
+}
+
+.about-experience-badge .exp-number,
+.about-experience-badge .exp-text {
+    color: #FFFFFF !important;
+}
+
+/* --- Light 3D Calculator Section & Inputs --- */
+.calc-inputs {
+    background: #FFFFFF;
+}
+
+.calc-group label,
+.form-group label {
+    color: var(--text-primary);
+}
+
+.calc-slider {
+    background: #E2E8F0 !important;
+}
+
+.calc-slider::-webkit-slider-thumb {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.45);
+}
+
+.floor-btn,
+.filter-btn {
+    background: #FFFFFF;
+    color: var(--text-secondary);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.floor-btn:hover,
+.filter-btn:hover {
+    background: #FFFBEB;
+    color: #9A3412;
+    border-color: rgba(217, 119, 6, 0.35);
+}
+
+.floor-btn.active,
+.filter-btn.active {
+    background: #0F172A !important;
+    color: #FFFFFF !important;
+    border-color: #0F172A !important;
+    box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.28) !important;
+}
+
+.calc-select,
+.tender-form-box input,
+.tender-form-box select,
+.tender-form-box textarea {
+    background: #F8FAFC !important;
+    color: var(--text-primary) !important;
+    border: 1px solid rgba(15, 23, 42, 0.14) !important;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.calc-select:focus,
+.tender-form-box input:focus,
+.tender-form-box select:focus,
+.tender-form-box textarea:focus {
+    background: #FFFFFF !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15) !important;
+}
+
+.calc-outputs {
+    background: #F8FAFC !important;
+    border-left: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.output-item {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.06);
+}
+
+.output-item.font-highlight {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+    border-color: rgba(217, 119, 6, 0.35) !important;
+}
+
+.out-label {
+    color: var(--text-secondary);
+}
+
+.out-val {
+    color: var(--text-primary);
+}
+
+.out-val.highlight-val {
+    color: #B45309;
+}
+
+/* --- Workflow Timeline Light 3D Styling --- */
+.timeline-line {
+    background: rgba(15, 23, 42, 0.1);
+}
+
+.step-marker {
+    background: #FFFFFF;
+    color: #B45309;
+    border: 2px solid var(--primary);
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.22);
+}
+
+.step-card-graphic {
+    background: linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+/* --- Portfolio Framed 3D Cards --- */
+.portfolio-item {
+    background: #FFFFFF;
+    padding: 8px;
+    border-radius: 18px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: var(--shadow-3d-card);
+    transform-style: preserve-3d;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+}
+
+.portfolio-item:hover {
+    border-color: rgba(217, 119, 6, 0.32);
+    box-shadow: var(--shadow-3d-hover);
+}
+
+.portfolio-image-box {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.portfolio-overlay {
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.92) 18%, rgba(15, 23, 42, 0.25) 100%);
+}
+
+.portfolio-overlay h3 {
+    color: #FFFFFF;
+}
+
+.portfolio-overlay .project-desc {
+    color: #E2E8F0;
+}
+
+.homepage .portfolio-concept-label {
+    background: rgba(255, 255, 255, 0.94);
+    color: #0F172A;
+    border: 1px solid rgba(217, 119, 6, 0.45);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+}
+
+.homepage .portfolio-concept-details {
+    background: linear-gradient(transparent, rgba(15, 23, 42, 0.92));
+}
+
+.homepage .portfolio-concept-details .project-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FDE68A;
+    border: 1px solid rgba(253, 230, 138, 0.35);
+}
+
+/* --- Testimonials, FAQ & Contact --- */
+.testimonial-quote {
+    color: var(--text-secondary);
+}
+
+.author-avatar {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+}
+
+.faq-question {
+    color: var(--text-primary);
+}
+
+.faq-answer p {
+    color: var(--text-secondary);
+}
+
+.form-success-overlay {
+    background: rgba(255, 255, 255, 0.97);
+}
+
+.form-success-overlay h2 {
+    color: var(--text-primary);
+}
+
+.custom-file-label {
+    background: #F8FAFC;
+    border: 1.5px dashed rgba(15, 23, 42, 0.2);
+    color: var(--text-secondary);
+}
+
+.custom-file-label:hover {
+    background: #FFFBEB;
+    border-color: var(--primary);
+    color: #B45309;
+}
+
+/* --- Clean Light Footer --- */
+.site-footer {
+    background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%) !important;
+    border-top: 2px solid rgba(217, 119, 6, 0.28);
+    color: var(--text-secondary);
+}
+
+.footer-links h3,
+.footer-contact h3 {
+    color: var(--text-primary);
+}
+
+.footer-links a,
+.footer-contact p,
+.footer-desc {
+    color: var(--text-secondary);
+}
+
+.footer-links a:hover {
+    color: var(--primary);
+}
+
+.footer-bottom {
+    background: rgba(255, 255, 255, 0.55);
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    color: var(--text-muted);
+}
+
+/* --- Light Frosted Site Photo Lightbox Modal --- */
+.site-photo-modal .modal-backdrop {
+    background-color: rgba(241, 245, 249, 0.85);
+}
+
+.site-photo-modal .modal-content-wrapper {
+    background: #FFFFFF;
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    box-shadow: 0 30px 70px rgba(15, 23, 42, 0.22);
+}
+
+.site-photo-modal .modal-close-btn {
+    background: #FFFFFF;
+    color: var(--text-primary);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.site-photo-modal .modal-info-sidebar {
+    background: #F8FAFC;
+    color: var(--text-primary);
+}
+
+.project-info-header h3 {
+    color: var(--text-primary);
+}
+
+.progress-box,
+.inspection-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.inspection-card p {
+    color: var(--text-secondary);
+}
+
+.progress-track {
+    background: #E2E8F0;
+}
+
+/* --- Quotation & Calculator Secondary Page Light Alignment --- */
+.rates-section,
+.calculator-main,
+.sidebar {
+    background: var(--bg-dark) !important;
+    color: var(--text-primary);
+}
+
+.rate-card,
+.package-card,
+.calculator-inputs,
+.calculator-visuals,
+.results-box,
+.res-item {
+    background: #FFFFFF !important;
+    color: var(--text-primary) !important;
+    border-color: rgba(15, 23, 42, 0.09) !important;
+    box-shadow: var(--shadow-3d-card);
+}
+
+.calculator-page input,
+.calculator-page select {
+    background: #F8FAFC;
+    color: var(--text-primary);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+/* --- Mobile Nav Drawer & Comprehensive Mobile-Friendly Layout --- */
+html,
+body {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+@media (max-width: 960px) {
+    .calculator-box {
+        grid-template-columns: 1fr !important;
+    }
+
+    .services-grid,
+    .brands-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .timeline-line {
+        left: 24px !important;
+    }
+
+    .timeline-step {
+        padding-left: 60px !important;
+        padding-right: 0 !important;
+    }
+
+    .step-marker {
+        left: 6px !important;
+        right: auto !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 16px;
+    }
+
+    .announcement-bar {
+        padding: 8px 0;
+        font-size: 12px;
+    }
+
+    .bar-content {
+        justify-content: center;
+        text-align: center;
+        gap: 6px 12px;
+    }
+
+    .header-container {
+        gap: 10px;
+    }
+
+    .logo-symbol {
+        width: 40px;
+        height: 40px;
+    }
+
+    .logo-title {
+        font-size: clamp(13px, 3.8vw, 17px);
+    }
+
+    .logo-subtitle {
+        font-size: 10px;
+    }
+
+    .mobile-toggle {
+        min-width: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-menu {
+        background-color: #FFFFFF !important;
+        border-top: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14);
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
+        padding: 18px 20px 24px;
+        gap: 12px;
+    }
+
+    .nav-menu .nav-link {
+        padding: 8px 4px;
+        font-size: 16px;
+        width: 100%;
+    }
+
+    .nav-menu .header-socials {
+        margin: 4px 0 !important;
+    }
+
+    .hero-section {
+        min-height: auto;
+        padding: 28px 0 40px;
+    }
+
+    .hero-content h1,
+    .hero-title {
+        font-size: clamp(1.8rem, 7.2vw, 2.5rem);
+        line-height: 1.15;
+    }
+
+    .hero-lead {
+        font-size: 15px;
+        margin-bottom: 24px;
+    }
+
+    .split-slider-container {
+        transform: none !important;
+        padding: 6px;
+        border-radius: 16px;
+        aspect-ratio: 4 / 3;
+        height: auto !important;
+        min-height: 240px;
+        max-height: 360px;
+    }
+
+    .slide-label {
+        font-size: 9px;
+        padding: 4px 8px;
+        top: 10px;
+    }
+
+    .services-grid,
+    .brands-grid,
+    .output-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px;
+    }
+
+    .calc-inputs,
+    .calc-outputs {
+        padding: 22px 18px !important;
+    }
+
+    .calc-outputs {
+        border-left: none !important;
+        border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+    }
+
+    .res-item[style*="grid-column"],
+    .engineer-pledge-card {
+        grid-column: 1 / -1 !important;
+    }
+
+    .step-card-body {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .step-card-graphic {
+        width: 88px;
+        height: 88px;
+    }
+
+    .portfolio-filters {
+        gap: 8px;
+    }
+
+    .filter-btn {
+        padding: 8px 14px;
+        font-size: 12px;
+        min-height: 40px;
+    }
+
+    .faq-question {
+        padding: 18px 18px;
+        font-size: 15px;
+        gap: 12px;
+    }
+
+    .faq-answer p {
+        padding: 0 18px 18px;
+        font-size: 14px;
+    }
+
+    /* Prevent iOS Safari input auto-zoom */
+    input,
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    /* Responsive modal on mobile */
+    .site-photo-modal {
+        padding: 10px !important;
+    }
+
+    .site-photo-modal .modal-content-wrapper {
+        max-height: 92vh !important;
+        overflow-y: auto !important;
+    }
+
+    .main-photo-container {
+        min-height: 230px;
+    }
+
+    /* Compact floating buttons so they never obscure content on narrow screens */
+    .floating-whatsapp-btn,
+    .floating-contact-btn {
+        bottom: 14px;
+        padding: 10px 14px;
+        font-size: 12px;
+        border-radius: 999px;
+    }
+
+    .floating-whatsapp-btn {
+        left: 12px;
+    }
+
+    .floating-contact-btn {
+        right: 12px;
+    }
+
+    .site-footer {
+        padding-bottom: 76px;
+    }
+}
+
+@media (max-width: 480px) {
+    .highlight-badge {
+        display: none;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .hero-actions .btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 46px;
+    }
+
+    .floor-selector {
+        grid-template-columns: 1fr !important;
+    }
+
+    .floating-whatsapp-btn span,
+    .floating-contact-btn span {
+        display: none;
+    }
+
+    .floating-whatsapp-btn,
+    .floating-contact-btn {
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        justify-content: center;
+    }
+}
+
+

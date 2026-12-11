@@ -131,6 +131,9 @@ function initApp() {
 
 
 
+    // Static quality checks heading (QC badge) requires no animation reset
+
+
 
     // ==========================================
     // 4. PORTFOLIO FILTER CATEGORIES
@@ -499,31 +502,51 @@ function initApp() {
     // ==========================================
     // 10. 3D CARD MOUSEMOVE TILT MICRO-INTERACTION
     // ==========================================
-    const tiltCards = document.querySelectorAll('.service-card, .pillar-card, .compliance-card, .testimonial-card, .portfolio-item');
-    
-    tiltCards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const rotateX = (y - centerY) / 25;
-            const rotateY = (centerX - x) / 25;
-            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+    const supportsHover3D = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (supportsHover3D) {
+        const tiltCards = document.querySelectorAll(
+            '.service-card, .pillar-card, .compliance-card, .brand-card, .step-card, .testimonial-card, .portfolio-item, .homeowner-links a'
+        );
+
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = Math.max(-4.5, Math.min(4.5, ((centerY - y) / centerY) * 4));
+                const rotateY = Math.max(-4.5, Math.min(4.5, ((x - centerX) / centerX) * 4));
+                card.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-6px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
         });
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
-        });
-    });
+
+        const heroStage = document.querySelector('.hero-visual .split-slider-container');
+        if (heroStage) {
+            heroStage.addEventListener('mousemove', (e) => {
+                const rect = heroStage.getBoundingClientRect();
+                const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+                const rotX = (-ny * 3.5).toFixed(2);
+                const rotY = (nx * 4.5).toFixed(2);
+                heroStage.style.transform = `perspective(1400px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+            });
+            heroStage.addEventListener('mouseleave', () => {
+                heroStage.style.transform = '';
+            });
+        }
+    }
 
     // ==========================================
     // 11. DYNAMIC ONGOING PROJECT GALLERY & LIGHTBOX MODAL
     // ==========================================
     // 12. ONGOING PROJECTS & SITE PHOTO GALLERY MODAL
     // ==========================================
-    const hiddenPortfolioIds = new Set(['proj-2', 'proj-3']);
-    const staticPortfolioIds = new Set(['proj-1', 'proj-5', 'sector-12-vardaan', 'sector-30-aarambh']);
+    const hiddenPortfolioIds = new Set(['proj-2', 'proj-3', 'proj-5']);
+    const staticPortfolioIds = new Set(['proj-1', 'sector-12-vardaan', 'sector-30-aarambh']);
     const isPortfolioProject = project => {
         if (!project || hiddenPortfolioIds.has(String(project.id).trim().toLowerCase())) return false;
         const title = String(project.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -615,7 +638,7 @@ function initApp() {
     window.openSitePhotoModal = function(projectId) {
         currentModalProject = (projectsData && projectsData.find(p => p.id === projectId)) ||
                               defaultPortfolioProjects.find(p => p.id === projectId);
-        if (!currentModalProject) return;
+        if (!currentModalProject || !Array.isArray(currentModalProject.photos) || currentModalProject.photos.length === 0) return;
 
         currentModalPhotoIdx = 0;
         const modal = document.getElementById('sitePhotoModal');
