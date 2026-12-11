@@ -3185,7 +3185,9 @@ button, input, select, textarea {
 /* --- INTEGRATED CONSTRUCTION CALCULATOR & PDF ANALYZER --- */
 /* App Layout Structure */
 .app-container {
-    display: flex;`r`n    height: 100vh;`r`n    width: 100vw;
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
 }
 
 /* Sidebar Navigation */
@@ -4127,7 +4129,7 @@ button, input, select, textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(15, 23, 42, 0.22);
     border-radius: 4px;
 }
 
@@ -6235,5 +6237,110 @@ body {
         justify-content: center;
     }
 }
+
+/* ========================================================================
+   WEB-FRIENDLY ACCESSIBILITY & CROSS-PAGE MOBILE RESPONSIVENESS
+   ======================================================================== */
+
+section[id],
+div[id] {
+    scroll-margin-top: 90px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (min-width: 769px) and (max-width: 1120px) {
+    .main-header .nav-menu {
+        gap: 16px;
+    }
+}
+
+/* --- Calculator Suite (calculator.html) Mobile & Tablet Layout --- */
+@media (max-width: 960px) {
+    .app-container {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        width: 100%;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 16px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar .logo-area {
+        margin-bottom: 14px;
+    }
+
+    .sidebar .nav-links {
+        flex-direction: row;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sidebar .nav-separator {
+        display: none;
+    }
+
+    .sidebar .nav-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 9px 14px;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        background: #FFFFFF;
+        color: var(--text-secondary);
+        font-size: 13px;
+    }
+
+    .sidebar .nav-btn.active {
+        background: #0F172A;
+        color: #FFFFFF;
+        border-color: #0F172A;
+    }
+
+    .calculator-main {
+        padding: 20px 16px;
+        overflow-y: visible;
+    }
+
+    .calculator-container,
+    .grid-layout.cols-2,
+    .grid-layout.cols-3,
+    .result-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px;
+    }
+}
+
+/* --- Quotation Page (quotation.html) Web & Mobile Tables/Cards --- */
+.rates-table-container {
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+    .rate-package-card {
+        padding: 24px 18px !important;
+    }
+
+    .rates-spec-table th,
+    .rates-spec-table td {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
+
 
 
