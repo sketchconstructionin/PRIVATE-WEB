@@ -5781,12 +5781,26 @@ body {
 }
 
 /* --- Workflow 3D Architectural Phase Grid --- */
+.workflow-section {
+    padding: 40px 0 48px;
+}
+
+.workflow-header .section-line {
+    margin: 10px auto 12px;
+}
+
+.workflow-header .section-subtitle {
+    max-width: 680px;
+    margin-inline: auto;
+    font-size: 15px;
+}
+
 .workflow-timeline {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 14px;
     max-width: 100%;
-    margin: 48px auto 0;
+    margin: 22px auto 0;
     padding-left: 0;
 }
 
@@ -5798,6 +5812,8 @@ body {
     display: flex;
     margin-bottom: 0;
     padding: 0;
+    opacity: 1 !important;
+    transform: none !important;
 }
 
 .workflow-timeline .step-card {
@@ -5805,8 +5821,8 @@ body {
     height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 26px;
-    border-radius: 18px;
+    padding: 15px 18px;
+    border-radius: 14px;
     position: relative;
     overflow: hidden;
 }
@@ -5829,22 +5845,22 @@ body {
 
 .step-card-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
+    gap: 10px;
+    margin-bottom: 8px;
 }
 
 .step-marker {
     position: static;
     width: auto;
     height: auto;
-    padding: 7px 12px;
+    padding: 4px 9px;
     border-radius: 999px;
     background: #FFF7ED;
     color: #B45309;
     border: 1px solid rgba(217, 119, 6, 0.28);
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 0.08em;
     line-height: 1;
     box-shadow: none;
@@ -5857,17 +5873,17 @@ body {
 }
 
 .workflow-timeline .step-card-graphic {
-    width: 72px;
-    height: 72px;
-    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
     background: linear-gradient(135deg, #F8FAFC 0%, #EEF2F6 100%) !important;
     border: 1px solid rgba(15, 23, 42, 0.08) !important;
     box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
 .workflow-timeline .step-card-graphic svg {
-    width: 54px;
-    height: 54px;
+    width: 28px;
+    height: 28px;
 }
 
 .workflow-timeline .step-card-info {
@@ -5878,21 +5894,21 @@ body {
 
 .workflow-timeline .step-card-info h3,
 .workflow-timeline .step-card-info h4 {
-    font-size: 17px;
-    line-height: 1.35;
-    margin-bottom: 10px;
+    font-size: 15px;
+    line-height: 1.28;
+    margin-bottom: 5px;
 }
 
 .workflow-timeline .step-card-info p {
-    font-size: 14px;
-    line-height: 1.62;
+    font-size: 12.8px;
+    line-height: 1.44;
     color: var(--text-secondary);
 }
 
 @media (max-width: 1024px) {
     .workflow-timeline {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        gap: 14px;
     }
 }
 
@@ -6220,29 +6236,33 @@ body {
         grid-column: 1 / -1 !important;
     }
 
+    .workflow-section {
+        padding: 44px 0;
+    }
+
     .workflow-timeline {
         grid-template-columns: 1fr;
-        gap: 14px;
-        margin-top: 32px;
+        gap: 12px;
+        margin-top: 24px;
     }
 
     .workflow-timeline .step-card {
-        padding: 20px;
-        border-radius: 16px;
+        padding: 15px 16px;
+        border-radius: 14px;
     }
 
     .step-card-header {
-        margin-bottom: 14px;
+        margin-bottom: 8px;
     }
 
     .workflow-timeline .step-card-graphic {
-        width: 64px;
-        height: 64px;
+        width: 40px;
+        height: 40px;
     }
 
     .workflow-timeline .step-card-graphic svg {
-        width: 48px;
-        height: 48px;
+        width: 28px;
+        height: 28px;
     }
 
     .portfolio-filters {
