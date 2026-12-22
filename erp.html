@@ -3685,38 +3685,70 @@
       document.body.classList.remove('locked');
     }
 
-    function lockApp(msg = 'Enter your email and password to unlock Sketch Construction ERP.') {
+    const FALLBACK_SUPABASE_URL = 'https://swaqwlilafdebynpnihq.supabase.co';
+    const FALLBACK_SUPABASE_ANON_KEY = 'sb_publishable_I730gEnoXDKhd_cK7ViLQg_4VlQ5SHD';
+    let initCloudPromise = null;
+
+    function lockApp(msg = 'Enter your email and password to unlock Sketch Construction ERP.', clearInputs = true) {
       window.__sketchIsAuthenticated = false;
       document.body.classList.add('locked');
       closeModal('cloudModal');
-      clearGateInputs();
+      if (clearInputs) clearGateInputs();
       setGateStatus(msg, false);
     }
 
     // Strict security mode: always start locked on every load, refresh, or new tab
     window.__sketchIsAuthenticated = false;
-    lockApp('Password required on every visit. Sign in to access your books.');
+    lockApp('Password required on every visit. Sign in to access your books.', true);
+
+    async function ensureSupabaseReady() {
+      if (supabase) return supabase;
+      if (initCloudPromise) {
+        try { await initCloudPromise; } catch {}
+      }
+      if (!supabase) {
+        initCloudPromise = initCloud();
+        try { await initCloudPromise; } catch {}
+      }
+      return supabase;
+    }
 
     window.gateSignIn = async (e) => {
       e.preventDefault();
-      if (!supabase) return setGateStatus('Supabase is unreachable right now. Check your internet connection.', true);
       const email = document.getElementById('gateEmail').value.trim();
       const password = document.getElementById('gatePassword').value;
-      setGateStatus('Signing in...');
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        setGateStatus(error.message, true);
-        return;
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        if (!supabase) {
+          setGateStatus('Connecting to Supabase...');
+          await ensureSupabaseReady();
+        }
+        if (!supabase) {
+          setGateStatus('Supabase could not load. Check your internet connection or try reloading.', true);
+          return;
+        }
+        setGateStatus('Signing in...');
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          setGateStatus(error.message, true);
+          return;
+        }
+        currentUser = data.user;
+        document.getElementById('gatePassword').value = '';
+        unlockApp();
+        toast('Signed in securely');
+        await cloudPull(true);
+      } catch (err) {
+        setGateStatus(err?.message || 'Sign in failed. Please check your internet connection.', true);
+      } finally {
+        if (btn) btn.disabled = false;
       }
-      currentUser = data.user;
-      document.getElementById('gatePassword').value = '';
-      unlockApp();
-      toast('Signed in securely');
-      await cloudPull(true);
     };
 
     window.cloudSignIn = async (e) => {
       e.preventDefault();
+      await ensureSupabaseReady();
       if (!supabase) return toast('Supabase unavailable offline', 'error');
       const email = document.getElementById('cloudEmail').value.trim();
       const password = document.getElementById('cloudPassword').value;
@@ -3733,6 +3765,7 @@
     };
 
     window.cloudSignUp = async () => {
+      await ensureSupabaseReady();
       if (!supabase) return toast('Supabase unavailable offline', 'error');
       const email = document.getElementById('cloudEmail').value.trim();
       const password = document.getElementById('cloudPassword').value;
@@ -3766,7 +3799,7 @@
       applyCloudState(getDefaultData());
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       setCloudUI('offline', 'Signed out from all devices.');
-      lockApp('Signed out from all devices. Enter your email and password to sign in again.');
+      lockApp('Signed out from all devices. Enter your email and password to sign in again.', true);
       toast('Hard logout complete — all devices signed out');
     };
 
@@ -3782,23 +3815,25 @@
     async function initCloud() {
       const oldTokens = collectAndClearAuthTokens();
       try {
-        const [{ createClient }, cfg] = await Promise.all([
-          import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'),
-          import('./supabase-config.js')
-        ]);
-
-        // One-time forced global logout to revoke all older sessions on every device
-        let needsGlobalRevoke = oldTokens.length > 0;
+        // Load Supabase JS ESM client (with fallback CDN if jsDelivr is blocked/slow)
+        let createClient = null;
         try {
-          if (localStorage.getItem(EPOCH_KEY) !== FORCE_LOGOUT_EPOCH) needsGlobalRevoke = true;
-        } catch {}
-        if (needsGlobalRevoke && oldTokens.length > 0) {
-          await revokeTokensGlobally(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, oldTokens);
+          ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+        } catch {
+          ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
         }
-        try { localStorage.setItem(EPOCH_KEY, FORCE_LOGOUT_EPOCH); } catch {}
+
+        // Load config with cache-buster, falling back to public constants if SW cached an older file
+        let sbUrl = FALLBACK_SUPABASE_URL;
+        let sbKey = FALLBACK_SUPABASE_ANON_KEY;
+        try {
+          const cfg = await import('./supabase-config.js?v=7');
+          if (cfg?.SUPABASE_URL) sbUrl = cfg.SUPABASE_URL;
+          if (cfg?.SUPABASE_ANON_KEY) sbKey = cfg.SUPABASE_ANON_KEY;
+        } catch {}
 
         // Non-persistent in-memory client: NEVER stores tokens in localStorage or sessionStorage
-        supabase = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+        supabase = createClient(sbUrl, sbKey, {
           auth: {
             persistSession: false,
             autoRefreshToken: false,
@@ -3810,24 +3845,39 @@
           if (event === 'SIGNED_OUT') {
             currentUser = null;
             collectAndClearAuthTokens();
-            lockApp('Signed out. Enter your email and password to sign in again.');
+            lockApp('Signed out. Enter your email and password to sign in again.', true);
             setCloudUI('offline', 'Not signed in.');
           } else if (session?.user) {
             currentUser = session.user;
           }
         });
 
-        lockApp(oldTokens.length > 0
-          ? 'All devices have been logged out. Enter your email and password to sign in.'
-          : 'Password required on every visit. Enter your email and password to continue.');
+        // One-time forced global logout runs in the background so it never blocks sign-in
+        let needsGlobalRevoke = oldTokens.length > 0;
+        try {
+          if (localStorage.getItem(EPOCH_KEY) !== FORCE_LOGOUT_EPOCH) needsGlobalRevoke = true;
+        } catch {}
+        if (needsGlobalRevoke && oldTokens.length > 0) {
+          revokeTokensGlobally(sbUrl, sbKey, oldTokens).catch(() => {});
+        }
+        try { localStorage.setItem(EPOCH_KEY, FORCE_LOGOUT_EPOCH); } catch {}
+
+        // Do not wipe email/password if the user already started typing
+        if (!currentUser) {
+          setGateStatus(oldTokens.length > 0
+            ? 'All devices have been logged out. Enter your email and password to sign in.'
+            : 'Password required on every visit. Enter your email and password to continue.', false);
+        }
         setCloudUI('offline', 'Not signed in.');
+        return supabase;
       } catch (err) {
         console.warn('Cloud auth unavailable:', err);
-        lockApp('Could not connect to Supabase Auth. Check your internet connection and reload.');
+        setGateStatus('Could not load Supabase Auth. Check your internet connection and reload.', true);
+        return null;
       }
     }
 
-    initCloud();
+    initCloudPromise = initCloud();
   </script>
 
   <script>
