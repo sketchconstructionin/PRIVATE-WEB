@@ -59,15 +59,15 @@
         Checking session...
       </div>
 
-      <form onsubmit="gateSignIn(event)" class="space-y-3">
+      <form id="gateForm" method="post" action="javascript:void(0)" onsubmit="gateSignIn(event)" class="space-y-3">
         <div>
           <label class="field-label" for="gateEmail">Email</label>
-          <input id="gateEmail" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <input id="gateEmail" name="email" type="email" required autocomplete="username email" placeholder="you@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
         </div>
         <div>
           <label class="field-label" for="gatePassword">Password</label>
           <div class="relative">
-            <input id="gatePassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 pr-16 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+            <input id="gatePassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 pr-16 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
             <button type="button" onclick="toggleGatePw(this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800 px-1.5 py-1">Show</button>
           </div>
         </div>
@@ -3614,6 +3614,53 @@
       pushTimer = setTimeout(() => cloudPush(false), 800);
     };
 
+    const LAST_EMAIL_KEY = 'sketch_erp_last_email';
+
+    function getStoredSupabaseSession() {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith('sb-') || !k.endsWith('-auth-token')) continue;
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const sess = parsed?.currentSession || parsed?.session || parsed;
+          if (sess && sess.refresh_token && sess.user && sess.user.email) {
+            return sess;
+          }
+        }
+      } catch {}
+      return null;
+    }
+
+    function saveLastEmail(email) {
+      try {
+        if (email) localStorage.setItem(LAST_EMAIL_KEY, String(email).trim());
+      } catch {}
+    }
+
+    function prefillGateEmail() {
+      const inp = document.getElementById('gateEmail');
+      if (!inp || inp.value.trim()) return;
+      try {
+        const saved = localStorage.getItem(LAST_EMAIL_KEY);
+        if (saved) inp.value = saved;
+      } catch {}
+    }
+
+    function isInvalidAuthError(err) {
+      if (!err) return false;
+      const msg = String(err.message || err.error_description || '').toLowerCase();
+      return (
+        err.status === 400 ||
+        err.status === 401 ||
+        msg.includes('invalid refresh token') ||
+        msg.includes('refresh token not found') ||
+        msg.includes('invalid_grant') ||
+        msg.includes('jwt expired') && msg.includes('invalid')
+      );
+    }
+
     function setGateStatus(msg, isError = false) {
       const el = document.getElementById('gateStatus');
       if (!el) return;
@@ -3631,6 +3678,17 @@
       document.body.classList.add('locked');
       closeModal('cloudModal');
       setGateStatus(msg, false);
+      prefillGateEmail();
+    }
+
+    // Immediately unlock on reload/new tab if a saved Supabase session is already present (prevents login flash)
+    const cachedBootSession = getStoredSupabaseSession();
+    if (cachedBootSession) {
+      currentUser = cachedBootSession.user;
+      unlockApp();
+      setCloudUI('syncing', `Restoring session for ${currentUser.email}...`);
+    } else {
+      prefillGateEmail();
     }
 
     window.gateSignIn = async (e) => {
@@ -3645,9 +3703,10 @@
         return;
       }
       currentUser = data.user;
+      saveLastEmail(currentUser?.email || email);
       document.getElementById('gatePassword').value = '';
       unlockApp();
-      toast('Signed in securely');
+      toast('Signed in — you will stay logged in on this device');
       await cloudPull(true);
     };
 
@@ -3663,6 +3722,7 @@
         return toast(error.message, 'error');
       }
       currentUser = data.user;
+      saveLastEmail(currentUser?.email || email);
       unlockApp();
       toast('Signed in to Supabase');
       await cloudPull(true);
@@ -3683,6 +3743,7 @@
       }
       if (data.session) {
         currentUser = data.user;
+        saveLastEmail(currentUser?.email || email);
         unlockApp();
         toast('Account created & signed in');
         await cloudPush(true);
@@ -3694,7 +3755,7 @@
 
     window.cloudSignOut = async () => {
       if (supabase) {
-        await supabase.auth.signOut();
+        try { await supabase.auth.signOut(); } catch {}
       }
       clearTimeout(pushTimer);
       currentUser = null;
@@ -3709,18 +3770,26 @@
     window.cloudPush = (showToast) => cloudPush(showToast);
 
     async function initCloud() {
+      const localSess = getStoredSupabaseSession();
       try {
         const mod = await import('./supabase-config.js');
         supabase = mod.supabase;
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session }, error } = await supabase.auth.getSession();
         if (session?.user) {
           currentUser = session.user;
+          saveLastEmail(currentUser.email);
           unlockApp();
           await cloudPull(true);
+        } else if (localSess && (!navigator.onLine || (error && !isInvalidAuthError(error)))) {
+          // Temporary offline/network issue — keep user unlocked on their already-signed-in device
+          currentUser = localSess.user;
+          unlockApp();
+          setCloudUI('offline', `Offline mode (${currentUser.email}) — changes saved locally.`);
         } else {
           lockApp('Sign in with your Sketch Construction account to view your books.');
           setCloudUI('offline', 'Not signed in.');
         }
+
         supabase.auth.onAuthStateChange((event, session) => {
           if (event === 'SIGNED_OUT') {
             currentUser = null;
@@ -3728,12 +3797,31 @@
             setCloudUI('offline', 'Not signed in.');
           } else if (session?.user) {
             currentUser = session.user;
+            saveLastEmail(currentUser.email);
             unlockApp();
+          }
+        });
+
+        // Silently refresh session token when returning to the tab or installed app
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && supabase && currentUser && navigator.onLine) {
+            supabase.auth.getSession().then(({ data }) => {
+              if (data?.session?.user) {
+                currentUser = data.session.user;
+                saveLastEmail(currentUser.email);
+              }
+            }).catch(() => {});
           }
         });
       } catch (err) {
         console.warn('Cloud auth unavailable:', err);
-        lockApp('Could not connect to Supabase Auth. Check your internet connection and reload.');
+        if (localSess) {
+          currentUser = localSess.user;
+          unlockApp();
+          setCloudUI('offline', `Offline mode (${currentUser.email}) — reconnect to sync.`);
+        } else {
+          lockApp('Could not connect to Supabase Auth. Check your internet connection and reload.');
+        }
       }
     }
 

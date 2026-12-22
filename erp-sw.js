@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sketch-erp-v4';
+const CACHE_NAME = 'sketch-erp-v5';
 const APP_SHELL = [
   '/erp.html',
   '/erp-manifest.json',
@@ -36,8 +36,8 @@ self.addEventListener('fetch', (event) => {
   // Never cache Supabase API / auth calls
   if (url.hostname.includes('supabase.co')) return;
 
-  // Network-first for HTML pages so updates show up immediately when online
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // Network-first for HTML pages and Supabase config so updates show up immediately when online
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/supabase-config.js')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
