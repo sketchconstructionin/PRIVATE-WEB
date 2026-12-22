@@ -24,22 +24,6 @@
     <priority>0.95</priority>
   </url>
 
-  <!-- Blueprint Viewer Panel -->
-  <url>
-    <loc>https://sketchconstruction.in/blueprint-viewer.html</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
-  </url>
-
-  <!-- Concrete Curing Log Tracking System -->
-  <url>
-    <loc>https://sketchconstruction.in/curing-log.html</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.65</priority>
-  </url>
-
   <!-- Blog Page -->
   <url>
     <loc>https://sketchconstruction.in/blog.html</loc>

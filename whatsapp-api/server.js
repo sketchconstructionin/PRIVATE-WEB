@@ -722,16 +722,10 @@ app.post('/webhook', async (req, res) => {
             `   - Stage: Curing and layout completion.\n\n` +
             `2️⃣ *Sadar Bazar Complex*\n` +
             `   - Turnkey commercial foundation, centerline mapping.\n\n` +
-            `Explore detailed blueprints online:\n` +
-            `🔗 https://sketchconstruction.in/blueprint-viewer.html`;
+            `Explore our work online:\n` +
+            `🔗 https://sketchconstruction.in/`;
 
-        } else if (textLower === '3' || textLower.includes('cure') || textLower.includes('curing') || textLower.includes('log')) {
-          // Send Curing log links
-          responseMessage = `💧 *Concrete Curing Log Monitor* 💧\n\n` +
-            `We maintain active quality check logs on-site for M25 grade columns and beams. Check structural signoff registers here:\n\n` +
-            `🔗 https://sketchconstruction.in/curing-log.html`;
-
-        } else if (textLower === '4' || textLower.includes('contact') || textLower.includes('talk') || textLower.includes('engineer') || textLower.includes('vikky')) {
+        } else if (textLower === '3' || textLower.includes('contact') || textLower.includes('talk') || textLower.includes('engineer') || textLower.includes('vikky')) {
           // Contact Owner Alert
           responseMessage = `📞 *Connecting with Engineer Vikky Sharma* 📞\n\n` +
             `Hi ${senderName}, I have notified our lead engineer about your request. Vikky Sharma will contact you shortly on this number.\n\n` +
@@ -752,8 +746,7 @@ app.post('/webhook', async (req, res) => {
             `Reply with the number (or type the word):\n` +
             `1️⃣ *Calculator* — Material Cost Estimator\n` +
             `2️⃣ *Portfolio* — View Active Construction Projects\n` +
-            `3️⃣ *Curing* — Concrete Curing Quality Logs\n` +
-            `4️⃣ *Contact* — Talk to Civil Engineer Vikky Sharma\n\n` +
+            `3️⃣ *Contact* — Talk to Civil Engineer Vikky Sharma\n\n` +
             `Sketching your future with structural integrity. Standard-compliant structures.`;
         }
 
