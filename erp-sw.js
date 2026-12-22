@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sketch-erp-v5';
+const CACHE_NAME = 'sketch-erp-v6';
 const APP_SHELL = [
   '/erp.html',
   '/erp-manifest.json',

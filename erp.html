@@ -59,15 +59,15 @@
         Checking session...
       </div>
 
-      <form id="gateForm" method="post" action="javascript:void(0)" onsubmit="gateSignIn(event)" class="space-y-3">
+      <form id="gateForm" method="post" action="javascript:void(0)" autocomplete="off" onsubmit="gateSignIn(event)" class="space-y-3">
         <div>
           <label class="field-label" for="gateEmail">Email</label>
-          <input id="gateEmail" name="email" type="email" required autocomplete="username email" placeholder="you@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <input id="gateEmail" name="email" type="email" required autocomplete="off" placeholder="you@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
         </div>
         <div>
           <label class="field-label" for="gatePassword">Password</label>
           <div class="relative">
-            <input id="gatePassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 pr-16 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+            <input id="gatePassword" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 pr-16 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
             <button type="button" onclick="toggleGatePw(this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800 px-1.5 py-1">Show</button>
           </div>
         </div>
@@ -78,7 +78,7 @@
         <i data-lucide="download" class="w-4 h-4"></i> Install App on Device
       </button>
 
-      <p class="text-[11px] text-slate-400 text-center">Protected by Supabase Auth &amp; Row Level Security. No data is stored in this page.</p>
+      <p class="text-[11px] text-slate-400 text-center">Strict mode: Email &amp; password required on every visit, refresh, or new tab. Protected by Supabase Auth &amp; RLS.</p>
     </div>
   </div>
 
@@ -447,10 +447,12 @@
     let pendingConfirmFn = null;
 
     const save = (skipCloud = false) => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        toast('Storage full! Download a JSON backup.', 'error');
+      if (window.__sketchIsAuthenticated) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          toast('Storage full! Download a JSON backup.', 'error');
+        }
       }
       if (!skipCloud && typeof window.__sketchCloudSchedulePush === 'function') {
         window.__sketchCloudSchedulePush();
@@ -3614,51 +3616,52 @@
       pushTimer = setTimeout(() => cloudPush(false), 800);
     };
 
+    const FORCE_LOGOUT_EPOCH = '2026-12-22-hard-logout-v1';
+    const EPOCH_KEY = 'sketch_erp_logout_epoch';
     const LAST_EMAIL_KEY = 'sketch_erp_last_email';
 
-    function getStoredSupabaseSession() {
+    function collectAndClearAuthTokens() {
+      const tokens = [];
       try {
+        const toRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (!k || !k.startsWith('sb-') || !k.endsWith('-auth-token')) continue;
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          const sess = parsed?.currentSession || parsed?.session || parsed;
-          if (sess && sess.refresh_token && sess.user && sess.user.email) {
-            return sess;
+          if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            try {
+              const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+              const sess = parsed?.currentSession || parsed?.session || parsed;
+              if (sess?.access_token) tokens.push(sess.access_token);
+            } catch {}
+            toRemove.push(k);
           }
         }
+        toRemove.forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LAST_EMAIL_KEY);
       } catch {}
-      return null;
-    }
-
-    function saveLastEmail(email) {
       try {
-        if (email) localStorage.setItem(LAST_EMAIL_KEY, String(email).trim());
+        const sRemove = [];
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          if (k && (k.startsWith('sb-') || k === STORAGE_KEY)) sRemove.push(k);
+        }
+        sRemove.forEach(k => sessionStorage.removeItem(k));
       } catch {}
+      return tokens;
     }
 
-    function prefillGateEmail() {
-      const inp = document.getElementById('gateEmail');
-      if (!inp || inp.value.trim()) return;
-      try {
-        const saved = localStorage.getItem(LAST_EMAIL_KEY);
-        if (saved) inp.value = saved;
-      } catch {}
-    }
-
-    function isInvalidAuthError(err) {
-      if (!err) return false;
-      const msg = String(err.message || err.error_description || '').toLowerCase();
-      return (
-        err.status === 400 ||
-        err.status === 401 ||
-        msg.includes('invalid refresh token') ||
-        msg.includes('refresh token not found') ||
-        msg.includes('invalid_grant') ||
-        msg.includes('jwt expired') && msg.includes('invalid')
-      );
+    async function revokeTokensGlobally(baseUrl, anonKey, tokens) {
+      for (const token of tokens) {
+        try {
+          await fetch(`${baseUrl}/auth/v1/logout?scope=global`, {
+            method: 'POST',
+            headers: {
+              apikey: anonKey,
+              Authorization: `Bearer ${token}`
+            }
+          });
+        } catch {}
+      }
     }
 
     function setGateStatus(msg, isError = false) {
@@ -3670,26 +3673,29 @@
       el.textContent = msg;
     }
 
+    function clearGateInputs() {
+      const em = document.getElementById('gateEmail');
+      const pw = document.getElementById('gatePassword');
+      if (em) em.value = '';
+      if (pw) pw.value = '';
+    }
+
     function unlockApp() {
+      window.__sketchIsAuthenticated = true;
       document.body.classList.remove('locked');
     }
 
-    function lockApp(msg = 'Sign in with your Sketch Construction account to continue.') {
+    function lockApp(msg = 'Enter your email and password to unlock Sketch Construction ERP.') {
+      window.__sketchIsAuthenticated = false;
       document.body.classList.add('locked');
       closeModal('cloudModal');
+      clearGateInputs();
       setGateStatus(msg, false);
-      prefillGateEmail();
     }
 
-    // Immediately unlock on reload/new tab if a saved Supabase session is already present (prevents login flash)
-    const cachedBootSession = getStoredSupabaseSession();
-    if (cachedBootSession) {
-      currentUser = cachedBootSession.user;
-      unlockApp();
-      setCloudUI('syncing', `Restoring session for ${currentUser.email}...`);
-    } else {
-      prefillGateEmail();
-    }
+    // Strict security mode: always start locked on every load, refresh, or new tab
+    window.__sketchIsAuthenticated = false;
+    lockApp('Password required on every visit. Sign in to access your books.');
 
     window.gateSignIn = async (e) => {
       e.preventDefault();
@@ -3703,10 +3709,9 @@
         return;
       }
       currentUser = data.user;
-      saveLastEmail(currentUser?.email || email);
       document.getElementById('gatePassword').value = '';
       unlockApp();
-      toast('Signed in — you will stay logged in on this device');
+      toast('Signed in securely');
       await cloudPull(true);
     };
 
@@ -3722,7 +3727,6 @@
         return toast(error.message, 'error');
       }
       currentUser = data.user;
-      saveLastEmail(currentUser?.email || email);
       unlockApp();
       toast('Signed in to Supabase');
       await cloudPull(true);
@@ -3743,7 +3747,6 @@
       }
       if (data.session) {
         currentUser = data.user;
-        saveLastEmail(currentUser?.email || email);
         unlockApp();
         toast('Account created & signed in');
         await cloudPush(true);
@@ -3754,74 +3757,73 @@
     };
 
     window.cloudSignOut = async () => {
-      if (supabase) {
-        try { await supabase.auth.signOut(); } catch {}
-      }
       clearTimeout(pushTimer);
+      if (supabase) {
+        try { await supabase.auth.signOut({ scope: 'global' }); } catch {}
+      }
+      collectAndClearAuthTokens();
       currentUser = null;
-      try { localStorage.removeItem(STORAGE_KEY); } catch {}
       applyCloudState(getDefaultData());
-      setCloudUI('offline', 'Signed out — local cache cleared.');
-      lockApp('Signed out. Local browser data has been cleared.');
-      toast('Signed out & local data cleared');
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      setCloudUI('offline', 'Signed out from all devices.');
+      lockApp('Signed out from all devices. Enter your email and password to sign in again.');
+      toast('Hard logout complete — all devices signed out');
     };
 
     window.cloudPull = () => cloudPull(false);
     window.cloudPush = (showToast) => cloudPush(showToast);
 
+    // Wipe cached books data whenever tab/app closes or reloads so nothing remains on disk
+    window.addEventListener('pagehide', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      try { localStorage.removeItem(LAST_EMAIL_KEY); } catch {}
+    });
+
     async function initCloud() {
-      const localSess = getStoredSupabaseSession();
+      const oldTokens = collectAndClearAuthTokens();
       try {
-        const mod = await import('./supabase-config.js');
-        supabase = mod.supabase;
-        const { data: { session }, error } = await supabase.auth.getSession();
-        if (session?.user) {
-          currentUser = session.user;
-          saveLastEmail(currentUser.email);
-          unlockApp();
-          await cloudPull(true);
-        } else if (localSess && (!navigator.onLine || (error && !isInvalidAuthError(error)))) {
-          // Temporary offline/network issue — keep user unlocked on their already-signed-in device
-          currentUser = localSess.user;
-          unlockApp();
-          setCloudUI('offline', `Offline mode (${currentUser.email}) — changes saved locally.`);
-        } else {
-          lockApp('Sign in with your Sketch Construction account to view your books.');
-          setCloudUI('offline', 'Not signed in.');
+        const [{ createClient }, cfg] = await Promise.all([
+          import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'),
+          import('./supabase-config.js')
+        ]);
+
+        // One-time forced global logout to revoke all older sessions on every device
+        let needsGlobalRevoke = oldTokens.length > 0;
+        try {
+          if (localStorage.getItem(EPOCH_KEY) !== FORCE_LOGOUT_EPOCH) needsGlobalRevoke = true;
+        } catch {}
+        if (needsGlobalRevoke && oldTokens.length > 0) {
+          await revokeTokensGlobally(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, oldTokens);
         }
+        try { localStorage.setItem(EPOCH_KEY, FORCE_LOGOUT_EPOCH); } catch {}
+
+        // Non-persistent in-memory client: NEVER stores tokens in localStorage or sessionStorage
+        supabase = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
+        });
 
         supabase.auth.onAuthStateChange((event, session) => {
           if (event === 'SIGNED_OUT') {
             currentUser = null;
-            lockApp('You have been signed out. Please sign in again.');
+            collectAndClearAuthTokens();
+            lockApp('Signed out. Enter your email and password to sign in again.');
             setCloudUI('offline', 'Not signed in.');
           } else if (session?.user) {
             currentUser = session.user;
-            saveLastEmail(currentUser.email);
-            unlockApp();
           }
         });
 
-        // Silently refresh session token when returning to the tab or installed app
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && supabase && currentUser && navigator.onLine) {
-            supabase.auth.getSession().then(({ data }) => {
-              if (data?.session?.user) {
-                currentUser = data.session.user;
-                saveLastEmail(currentUser.email);
-              }
-            }).catch(() => {});
-          }
-        });
+        lockApp(oldTokens.length > 0
+          ? 'All devices have been logged out. Enter your email and password to sign in.'
+          : 'Password required on every visit. Enter your email and password to continue.');
+        setCloudUI('offline', 'Not signed in.');
       } catch (err) {
         console.warn('Cloud auth unavailable:', err);
-        if (localSess) {
-          currentUser = localSess.user;
-          unlockApp();
-          setCloudUI('offline', `Offline mode (${currentUser.email}) — reconnect to sync.`);
-        } else {
-          lockApp('Could not connect to Supabase Auth. Check your internet connection and reload.');
-        }
+        lockApp('Could not connect to Supabase Auth. Check your internet connection and reload.');
       }
     }
 
