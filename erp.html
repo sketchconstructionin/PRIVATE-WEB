@@ -14,6 +14,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
     .nav-btn.active { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-left: 3px solid #f59e0b; }
@@ -1603,6 +1604,80 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
     }
 
+    function getClientReportPdfOpts(filename) {
+      return {
+        margin: [8, 8, 8, 8],
+        filename,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+    }
+
+    async function downloadClientReportPDF() {
+      const r = getReportData();
+      if (!r.p) return toast('Select a project first', 'error');
+      const area = document.getElementById('clientReportArea');
+      if (!area) return;
+      if (typeof html2pdf === 'undefined') {
+        toast('PDF generator unavailable offline — opening Print / Save PDF', 'info');
+        return window.print();
+      }
+      const slug = r.p.name.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      const filename = `sketch_report_${slug}_${today()}.pdf`;
+      toast('Generating PDF...', 'info');
+      try {
+        await html2pdf().set(getClientReportPdfOpts(filename)).from(area).save();
+        toast('PDF downloaded');
+      } catch (err) {
+        toast('Could not generate PDF — opening Print / Save PDF', 'error');
+        window.print();
+      }
+    }
+
+    async function shareClientReportPDF() {
+      const r = getReportData();
+      if (!r.p) return toast('Select a project first', 'error');
+      const area = document.getElementById('clientReportArea');
+      if (!area) return;
+      if (typeof html2pdf === 'undefined') {
+        toast('PDF library unavailable offline — sharing text on WhatsApp instead', 'info');
+        return shareClientReportWA();
+      }
+      const slug = r.p.name.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      const filename = `sketch_report_${slug}_${today()}.pdf`;
+      const caption = `Sketch Construction — Client Report (${r.p.name}, ${today()})`;
+      toast('Preparing PDF to share on WhatsApp...', 'info');
+      try {
+        const blob = await html2pdf().set(getClientReportPdfOpts(filename)).from(area).outputPdf('blob');
+        const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            files: [pdfFile],
+            title: caption,
+            text: caption
+          });
+          return;
+        }
+
+        // Desktop / unsupported browser fallback: download PDF + open WhatsApp
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        toast('PDF downloaded — attach it in WhatsApp!', 'success');
+        setTimeout(() => shareClientReportWA(), 400);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        toast('Could not share PDF — downloading instead', 'error');
+        downloadClientReportPDF();
+      }
+    }
+
     async function copyClientReportText() {
       const txt = buildClientReportText();
       try {
@@ -1788,11 +1863,13 @@
           </div>
 
           <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="shareClientReportWA()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Share WhatsApp</button>
-            <button onclick="shareClientReportNative()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Share (Phone Menu)</button>
+            <button onclick="shareClientReportPDF()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Share PDF (WhatsApp)</button>
+            <button onclick="downloadClientReportPDF()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold">Download PDF</button>
+            <button onclick="shareClientReportWA()" class="px-3.5 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">WhatsApp Text</button>
+            <button onclick="shareClientReportNative()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Share Menu</button>
             <button onclick="copyClientReportText()" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold">Copy Text</button>
-            <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold">Print / Save PDF</button>
-            <button onclick="downloadClientReportHTML()" class="px-3.5 py-2 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold">Download HTML File</button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Print</button>
+            <button onclick="downloadClientReportHTML()" class="px-3.5 py-2 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold">HTML File</button>
           </div>
         </div>
 
