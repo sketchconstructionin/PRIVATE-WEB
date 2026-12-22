@@ -1,0 +1,25 @@
+{
+  "name": "Sketch Construction Books ERP",
+  "short_name": "Sketch ERP",
+  "description": "Site attendance, kharchi ledger, materials, vendors, schedules, Excel sync, and client reports for Sketch Construction.",
+  "start_url": "/erp.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/assets/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/erp-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

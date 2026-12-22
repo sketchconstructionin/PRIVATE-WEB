@@ -11,6 +11,8 @@
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="icon" href="/assets/favicon-32.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/favicon-192.png" />
+  <link rel="manifest" href="/erp-manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -72,6 +74,10 @@
         <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">Sign In to Books</button>
       </form>
 
+      <button type="button" onclick="installERPApp()" class="pwa-install-btn hidden w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2 rounded-lg text-xs transition">
+        <i data-lucide="download" class="w-4 h-4"></i> Install App on Device
+      </button>
+
       <p class="text-[11px] text-slate-400 text-center">Protected by Supabase Auth &amp; Row Level Security. No data is stored in this page.</p>
     </div>
   </div>
@@ -101,6 +107,9 @@
       <button onclick="openCloudModal()" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-200 transition">
         <span class="flex items-center gap-2"><span id="sidebarCloudDot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="sidebarCloudText">Local Only</span></span>
         <i data-lucide="cloud" class="w-3.5 h-3.5 text-amber-400"></i>
+      </button>
+      <button onclick="installERPApp()" class="pwa-install-btn hidden w-full flex items-center justify-center gap-2 px-2.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold transition">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i> Install App
       </button>
       <div class="text-[11px] text-slate-500">Raipur &amp; Naya Raipur (C.G.)</div>
     </div>
@@ -181,6 +190,9 @@
           <div><div class="text-sm font-semibold">Projects</div><div class="text-[11px] text-slate-500">Sites &amp; Backup</div></div>
         </button>
       </div>
+      <button type="button" onclick="closeModal('moreMenuModal');installERPApp()" class="pwa-install-btn hidden w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2.5 rounded-xl text-sm transition">
+        <i data-lucide="download" class="w-4 h-4"></i> Install Sketch ERP App
+      </button>
     </div>
   </div>
 
@@ -2899,6 +2911,59 @@
     }
 
     initCloud();
+  </script>
+
+  <script>
+    let deferredInstallPrompt = null;
+
+    function isAppInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function setInstallButtonsVisible(show) {
+      document.querySelectorAll('.pwa-install-btn').forEach(btn => {
+        btn.classList.toggle('hidden', !show || isAppInstalled());
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      setInstallButtonsVisible(true);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      setInstallButtonsVisible(false);
+      if (typeof toast === 'function') toast('Sketch ERP installed!');
+    });
+
+    window.installERPApp = async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') setInstallButtonsVisible(false);
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS && typeof toast === 'function') {
+        toast('On iPhone: tap Share (↑) → Add to Home Screen', 'info');
+      } else if (typeof toast === 'function') {
+        toast('Open browser menu (⋮) → Install app / Add to Home screen', 'info');
+      }
+    };
+
+    // Show iOS helper install button when not already installed
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream && !isAppInstalled()) {
+      setInstallButtonsVisible(true);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/erp-sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
