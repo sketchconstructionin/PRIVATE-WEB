@@ -829,7 +829,419 @@
       save(); render();
     }
 
+    let attendanceView = 'daily';
+    let weeklyOpts = { start: '', includeKharchiOnScreen: true };
+
+    function formatISO(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMondayOf(isoDate) {
+      const base = isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : today();
+      const dt = new Date(base + 'T00:00:00');
+      const day = dt.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const diff = day === 0 ? -6 : 1 - day;
+      dt.setDate(dt.getDate() + diff);
+      return formatISO(dt);
+    }
+
+    function getWeekDates(startIso) {
+      const mon = getMondayOf(startIso || weeklyOpts.start || state.attendanceDate || today());
+      const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(mon + 'T00:00:00');
+        dt.setDate(dt.getDate() + i);
+        dates.push({
+          iso: formatISO(dt),
+          day: names[i],
+          dd: String(dt.getDate()).padStart(2, '0'),
+          mm: String(dt.getMonth() + 1).padStart(2, '0'),
+          shortLabel: dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+        });
+      }
+      return dates;
+    }
+
+    function shiftAttendanceWeek(deltaDays) {
+      const cur = getMondayOf(weeklyOpts.start || state.attendanceDate || today());
+      const dt = new Date(cur + 'T00:00:00');
+      dt.setDate(dt.getDate() + deltaDays);
+      weeklyOpts.start = formatISO(dt);
+      render();
+    }
+
+    function setAttendanceWeekByDate(isoDate) {
+      weeklyOpts.start = getMondayOf(isoDate);
+      render();
+    }
+
+    function getWeeklyPayrollData() {
+      if (!weeklyOpts.start) weeklyOpts.start = getMondayOf(state.attendanceDate || today());
+      const days = getWeekDates(weeklyOpts.start);
+      const startIso = days[0].iso;
+      const endIso = days[6].iso;
+      const workers = filterBySearch(filterByProject(state.workers), w => `${w.name} ${w.role} ${pName(w.projectId)}`);
+
+      const rows = workers.map(w => {
+        let totalDays = 0;
+        let totalOt = 0;
+        const cells = days.map(d => {
+          const a = state.attendance.find(x => x.workerId === w.id && x.date === d.iso);
+          const status = a ? a.status : '';
+          const ot = a ? Number(a.ot || 0) : 0;
+          if (status === 'P') totalDays += 1;
+          else if (status === 'HD') totalDays += 0.5;
+          totalOt += ot;
+          return { iso: d.iso, status, ot };
+        });
+        const baseWage = totalDays * Number(w.rate || 0);
+        const gross = baseWage + totalOt;
+        const weekKharchi = state.kharchi
+          .filter(k => k.workerId === w.id && k.date >= startIso && k.date <= endIso)
+          .reduce((s, k) => s + Number(k.amount || 0), 0);
+        const net = gross - weekKharchi;
+        const allTimeBal = calcWorkerBalance(w).bal;
+        return { w, cells, totalDays, baseWage, totalOt, gross, weekKharchi, net, allTimeBal };
+      });
+
+      const totals = rows.reduce((t, r) => ({
+        days: t.days + r.totalDays,
+        baseWage: t.baseWage + r.baseWage,
+        ot: t.ot + r.totalOt,
+        gross: t.gross + r.gross,
+        kharchi: t.kharchi + r.weekKharchi,
+        net: t.net + r.net
+      }), { days: 0, baseWage: 0, ot: 0, gross: 0, kharchi: 0, net: 0 });
+
+      const rangeLabel = `${days[0].shortLabel} – ${days[6].shortLabel}, ${endIso.slice(0, 4)}`;
+      return { days, startIso, endIso, rangeLabel, rows, totals };
+    }
+
+    function buildWeeklyWorkerSlipText(row, wp) {
+      const lines = [
+        `*SKETCH CONSTRUCTION — WEEKLY LABOUR SLIP*`,
+        `Worker: *${row.w.name}* (${row.w.role})`,
+        `Site: ${pName(row.w.projectId)}`,
+        `Week: ${wp.rangeLabel}`,
+        '',
+        wp.days.map((d, i) => `${d.day} ${d.dd}/${d.mm}: ${row.cells[i].status || '-'}${row.cells[i].ot ? ' (+OT ' + inr(row.cells[i].ot) + ')' : ''}`).join('\n'),
+        '',
+        `Total Days: *${row.totalDays}* × ${inr(row.w.rate)} = ${inr(row.baseWage)}`,
+        row.totalOt ? `Overtime: ${inr(row.totalOt)}` : null,
+        `Gross Earned: *${inr(row.gross)}*`,
+        weeklyOpts.includeKharchiOnScreen ? `Week Kharchi Paid: -${inr(row.weekKharchi)}` : null,
+        weeklyOpts.includeKharchiOnScreen ? `Net Payable This Week: *${inr(row.net)}*` : `Total Payable: *${inr(row.gross)}*`,
+        '',
+        `— Sketch Construction`
+      ].filter(x => x !== null);
+      return lines.join('\n');
+    }
+
+    function shareWeeklyWorkerSlipWA(workerId) {
+      const wp = getWeeklyPayrollData();
+      const row = wp.rows.find(r => r.w.id === workerId);
+      if (!row) return;
+      const txt = buildWeeklyWorkerSlipText(row, wp);
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+    }
+
+    function buildWeeklySummaryText(wp) {
+      const siteLabel = state.selectedProject === 'all' ? 'All Sites' : pName(state.selectedProject);
+      const lines = [
+        `*SKETCH CONSTRUCTION — WEEKLY LABOUR PAYMENT REPORT*`,
+        `Site: *${siteLabel}*`,
+        `Week: ${wp.rangeLabel}`,
+        `Workers: ${wp.rows.length} | Total Man-Days: ${wp.totals.days}`,
+        ''
+      ];
+      wp.rows.forEach(r => {
+        const pay = weeklyOpts.includeKharchiOnScreen ? r.net : r.gross;
+        const khPart = weeklyOpts.includeKharchiOnScreen && r.weekKharchi ? ` | Kharchi: -${inr(r.weekKharchi)}` : '';
+        const otPart = r.totalOt ? ` | OT: ${inr(r.totalOt)}` : '';
+        lines.push(`• *${r.w.name}*: ${r.totalDays}d × ${inr(r.w.rate)}${otPart}${khPart} = *${inr(pay)}*`);
+      });
+      lines.push('');
+      lines.push(`Total Earned: ${inr(wp.totals.gross)}`);
+      if (weeklyOpts.includeKharchiOnScreen) {
+        lines.push(`Week Kharchi Paid: -${inr(wp.totals.kharchi)}`);
+        lines.push(`*Net Payable: ${inr(wp.totals.net)}*`);
+      } else {
+        lines.push(`*Total Payable: ${inr(wp.totals.gross)}*`);
+      }
+      return lines.join('\n');
+    }
+
+    function shareWeeklyLabourWA() {
+      const wp = getWeeklyPayrollData();
+      window.open(`https://wa.me/?text=${encodeURIComponent(buildWeeklySummaryText(wp))}`, '_blank', 'noopener');
+    }
+
+    function buildWeeklyExportRows(wp) {
+      // Excel & CSV intentionally exclude Kharchi per user requirement
+      const rows = wp.rows.map(r => {
+        const obj = {
+          Project: pName(r.w.projectId),
+          Worker: r.w.name,
+          Role: r.w.role
+        };
+        wp.days.forEach((d, i) => {
+          obj[`${d.day} ${d.dd}/${d.mm}`] = r.cells[i].status || '-';
+        });
+        obj['Total Days'] = r.totalDays;
+        obj['Daily Rate (INR)'] = Number(r.w.rate || 0);
+        obj['Base Wage (INR)'] = r.baseWage;
+        obj['OT (INR)'] = r.totalOt;
+        obj['Total Earned (INR)'] = r.gross;
+        return obj;
+      });
+      if (rows.length) {
+        const tot = { Project: 'TOTAL', Worker: `${wp.rows.length} Workers`, Role: '' };
+        wp.days.forEach(d => { tot[`${d.day} ${d.dd}/${d.mm}`] = ''; });
+        tot['Total Days'] = wp.totals.days;
+        tot['Daily Rate (INR)'] = '';
+        tot['Base Wage (INR)'] = wp.totals.baseWage;
+        tot['OT (INR)'] = wp.totals.ot;
+        tot['Total Earned (INR)'] = wp.totals.gross;
+        rows.push(tot);
+      }
+      return rows;
+    }
+
+    function exportWeeklyLabourExcel() {
+      if (typeof XLSX === 'undefined') return exportWeeklyLabourCSV();
+      const wp = getWeeklyPayrollData();
+      const rows = buildWeeklyExportRows(wp);
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Worker: 'No workers found' }]);
+      XLSX.utils.book_append_sheet(wb, ws, 'Weekly Attendance');
+      const slug = state.selectedProject === 'all' ? 'all_sites' : pName(state.selectedProject).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      XLSX.writeFile(wb, `sketch_weekly_labour_${slug}_${wp.startIso}_to_${wp.endIso}.xlsx`);
+      toast('Weekly labour Excel exported (without Kharchi)');
+    }
+
+    function exportWeeklyLabourCSV() {
+      const wp = getWeeklyPayrollData();
+      const rows = buildWeeklyExportRows(wp);
+      if (!rows.length) return toast('No workers to export', 'info');
+      const headers = Object.keys(rows[0]);
+      const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [
+        headers.map(csvEsc).join(','),
+        ...rows.map(r => headers.map(h => csvEsc(r[h])).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = state.selectedProject === 'all' ? 'all_sites' : pName(state.selectedProject).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      a.href = url;
+      a.download = `sketch_weekly_labour_${slug}_${wp.startIso}_to_${wp.endIso}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Weekly labour CSV exported');
+    }
+
+    async function downloadWeeklyLabourPDF() {
+      const area = document.getElementById('weeklyPayrollArea');
+      if (!area) return;
+      if (typeof html2pdf === 'undefined') return window.print();
+      const wp = getWeeklyPayrollData();
+      const slug = state.selectedProject === 'all' ? 'all_sites' : pName(state.selectedProject).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      const filename = `sketch_weekly_labour_${slug}_${wp.startIso}.pdf`;
+      toast('Generating weekly PDF...', 'info');
+      try {
+        await html2pdf().set({
+          margin: [6, 6, 6, 6],
+          filename,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        }).from(area).save();
+        toast('Weekly PDF downloaded');
+      } catch {
+        window.print();
+      }
+    }
+
+    async function shareWeeklyLabourPDF() {
+      const area = document.getElementById('weeklyPayrollArea');
+      if (!area) return;
+      if (typeof html2pdf === 'undefined') return shareWeeklyLabourWA();
+      const wp = getWeeklyPayrollData();
+      const slug = state.selectedProject === 'all' ? 'all_sites' : pName(state.selectedProject).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      const filename = `sketch_weekly_labour_${slug}_${wp.startIso}.pdf`;
+      const caption = `Sketch Construction — Weekly Labour Report (${wp.rangeLabel})`;
+      toast('Preparing weekly PDF for WhatsApp...', 'info');
+      try {
+        const blob = await html2pdf().set({
+          margin: [6, 6, 6, 6],
+          filename,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        }).from(area).outputPdf('blob');
+        const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({ files: [pdfFile], title: caption, text: caption });
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        toast('PDF downloaded — attach it in WhatsApp!', 'success');
+        setTimeout(() => shareWeeklyLabourWA(), 400);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        downloadWeeklyLabourPDF();
+      }
+    }
+
+    function renderAttendanceToggleBar() {
+      return `
+        <div class="no-print bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm inline-flex w-full sm:w-auto">
+          <button onclick="attendanceView='daily';render();" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${attendanceView === 'daily' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}">Daily Attendance</button>
+          <button onclick="attendanceView='weekly';render();" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${attendanceView === 'weekly' ? 'bg-amber-500 text-slate-950' : 'text-slate-600 hover:bg-slate-100'}">Weekly Report &amp; Payment</button>
+        </div>`;
+    }
+
+    function renderWeeklyAttendanceReport(el) {
+      const wp = getWeeklyPayrollData();
+      const showKh = weeklyOpts.includeKharchiOnScreen;
+      const badgeCls = st => st === 'P' ? 'bg-emerald-100 text-emerald-800' : st === 'HD' ? 'bg-amber-100 text-amber-800' : st === 'A' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400';
+      const siteLabel = state.selectedProject === 'all' ? 'All Projects' : pName(state.selectedProject);
+
+      el.innerHTML = `
+        ${renderAttendanceToggleBar()}
+
+        <div class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="shiftAttendanceWeek(-7)" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50">‹ Prev Week</button>
+              <input type="date" value="${esc(wp.startIso)}" onchange="setAttendanceWeekByDate(this.value)" aria-label="Select week" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium" />
+              <button onclick="shiftAttendanceWeek(7)" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50">Next Week ›</button>
+              <button onclick="weeklyOpts.start=getMondayOf(today());render();" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold">This Week</button>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 cursor-pointer">
+              <input type="checkbox" ${showKh ? 'checked' : ''} onchange="weeklyOpts.includeKharchiOnScreen=this.checked;render();" class="accent-amber-500 w-4 h-4" />
+              <span>Deduct Week Kharchi (screen/PDF only)</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportWeeklyLabourExcel()" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Export Excel (No Kharchi)</button>
+            <button onclick="exportWeeklyLabourCSV()" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">CSV</button>
+            <button onclick="shareWeeklyLabourPDF()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Share PDF (WhatsApp)</button>
+            <button onclick="downloadWeeklyLabourPDF()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold">Download PDF</button>
+            <button onclick="shareWeeklyLabourWA()" class="px-3.5 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">WhatsApp Text</button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Print</button>
+          </div>
+          <input type="search" value="${esc(uiFilter.search)}" placeholder="Search workers by name or trade..." oninput="uiFilter.search=this.value;render();"
+            class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+
+        <div id="weeklyPayrollArea" class="print-area bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-2 border-b-2 border-slate-900 pb-3">
+            <div>
+              <div class="text-base sm:text-lg font-bold text-slate-900">Weekly Labour Attendance &amp; Payment Report</div>
+              <div class="text-xs text-slate-500">Sketch Construction • ${esc(siteLabel)} • <b>${esc(wp.rangeLabel)}</b></div>
+            </div>
+            <div class="text-xs text-slate-500">Generated: ${today()}</div>
+          </div>
+
+          <div class="grid grid-cols-2 ${showKh ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><div class="text-[11px] text-slate-500">Total Man-Days</div><div class="text-lg font-bold text-slate-900">${wp.totals.days}</div></div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><div class="text-[11px] text-slate-500">Gross Wages + OT</div><div class="text-lg font-bold text-slate-900">${inr(wp.totals.gross)}</div></div>
+            ${showKh ? `<div class="bg-amber-50 border border-amber-200 rounded-lg p-3"><div class="text-[11px] text-amber-800">Week Kharchi Paid</div><div class="text-lg font-bold text-amber-700">${inr(wp.totals.kharchi)}</div></div>` : ''}
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div class="text-[11px] text-emerald-800">${showKh ? 'Net Payable to Labour' : 'Total Payable'}</div><div class="text-lg font-bold text-emerald-700">${inr(showKh ? wp.totals.net : wp.totals.gross)}</div></div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 text-[10px] text-slate-600 uppercase border-b border-slate-200">
+                <tr>
+                  <th class="p-2.5">Worker</th>
+                  ${wp.days.map(d => `<th class="p-2 text-center">${d.day}<div class="text-[9px] text-slate-400 font-normal">${d.dd}/${d.mm}</div></th>`).join('')}
+                  <th class="p-2 text-right">Days</th>
+                  <th class="p-2 text-right">Rate</th>
+                  <th class="p-2 text-right">OT</th>
+                  <th class="p-2 text-right">Earned</th>
+                  ${showKh ? `<th class="p-2 text-right">Kharchi</th><th class="p-2 text-right">Net Pay</th>` : ''}
+                  <th class="p-2 text-center no-print">Slip</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${wp.rows.map(r => `
+                  <tr>
+                    <td class="p-2.5"><div class="font-bold text-slate-900">${esc(r.w.name)}</div><div class="text-[10px] text-slate-500">${esc(r.w.role)} • ${esc(pName(r.w.projectId))}</div></td>
+                    ${r.cells.map(c => `<td class="p-1.5 text-center"><span class="inline-block w-7 py-0.5 rounded font-bold text-[10px] ${badgeCls(c.status)}">${c.status || '—'}</span></td>`).join('')}
+                    <td class="p-2 text-right font-bold">${r.totalDays}</td>
+                    <td class="p-2 text-right text-slate-600">${inr(r.w.rate)}</td>
+                    <td class="p-2 text-right text-slate-600">${r.totalOt ? inr(r.totalOt) : '—'}</td>
+                    <td class="p-2 text-right font-semibold text-slate-900">${inr(r.gross)}</td>
+                    ${showKh ? `<td class="p-2 text-right text-amber-700">${r.weekKharchi ? '-' + inr(r.weekKharchi) : '—'}</td><td class="p-2 text-right font-bold ${r.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${inr(r.net)}</td>` : ''}
+                    <td class="p-2 text-center no-print"><button onclick="shareWeeklyWorkerSlipWA('${esc(r.w.id)}')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-[10px]">WA</button></td>
+                  </tr>`).join('') || `<tr><td colspan="${showKh ? 15 : 13}" class="p-6 text-center text-slate-500 text-sm">No workers found for this site.</td></tr>`}
+                ${wp.rows.length ? `
+                  <tr class="bg-slate-50 font-bold border-t-2 border-slate-300">
+                    <td class="p-2.5">TOTAL (${wp.rows.length} Workers)</td>
+                    <td colspan="7"></td>
+                    <td class="p-2 text-right">${wp.totals.days}</td>
+                    <td class="p-2 text-right">—</td>
+                    <td class="p-2 text-right">${inr(wp.totals.ot)}</td>
+                    <td class="p-2 text-right">${inr(wp.totals.gross)}</td>
+                    ${showKh ? `<td class="p-2 text-right text-amber-700">-${inr(wp.totals.kharchi)}</td><td class="p-2 text-right text-emerald-700">${inr(wp.totals.net)}</td>` : ''}
+                    <td class="no-print"></td>
+                  </tr>` : ''}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div class="md:hidden space-y-2.5">
+            ${wp.rows.map(r => `
+              <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="font-bold text-sm text-slate-900">${esc(r.w.name)}</div>
+                    <div class="text-[11px] text-slate-500">${esc(r.w.role)} • ${esc(pName(r.w.projectId))} • ${inr(r.w.rate)}/day</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] text-slate-500">${showKh ? 'Net Pay' : 'Earned'}</div>
+                    <div class="font-bold text-sm ${(showKh ? r.net : r.gross) >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${inr(showKh ? r.net : r.gross)}</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center">
+                  ${wp.days.map((d, i) => `
+                    <div class="rounded-md py-1 ${badgeCls(r.cells[i].status)}">
+                      <div class="text-[9px] font-medium opacity-75">${d.day.slice(0, 2)}</div>
+                      <div class="text-[10px] font-bold">${r.cells[i].status || '—'}</div>
+                    </div>`).join('')}
+                </div>
+                <div class="flex flex-wrap justify-between gap-2 text-[11px] bg-slate-50 p-2 rounded-lg text-slate-700">
+                  <span>Days: <b>${r.totalDays}</b></span>
+                  <span>OT: <b>${inr(r.totalOt)}</b></span>
+                  <span>Earned: <b>${inr(r.gross)}</b></span>
+                  ${showKh ? `<span class="text-amber-700">Kharchi: <b>-${inr(r.weekKharchi)}</b></span>` : ''}
+                </div>
+                <button onclick="shareWeeklyWorkerSlipWA('${esc(r.w.id)}')" class="no-print w-full py-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold text-xs hover:bg-emerald-100">Send Weekly Payment Slip (WhatsApp)</button>
+              </div>`).join('') || '<div class="p-6 text-center text-sm text-slate-500">No workers found for this site.</div>'}
+          </div>
+
+          <div class="text-[10px] text-slate-400 pt-2 border-t border-slate-100 flex flex-wrap justify-between gap-1">
+            <span>P = Present (1.0) • HD = Half Day (0.5) • A = Absent (0)</span>
+            <span>All-time Excel export excludes Kharchi</span>
+          </div>
+        </div>`;
+    }
+
     function renderAttendance(el) {
+      if (attendanceView === 'weekly') return renderWeeklyAttendanceReport(el);
+
       const workers = filterBySearch(filterByProject(state.workers), w => `${w.name} ${w.role} ${pName(w.projectId)}`);
       const d = state.attendanceDate;
       const getAtt = wId => state.attendance.find(a => a.workerId === wId && a.date === d);
@@ -841,6 +1253,7 @@
       }, 0);
 
       el.innerHTML = `
+        ${renderAttendanceToggleBar()}
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <input type="date" value="${esc(d)}" onchange="state.attendanceDate=this.value;save();render();" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-medium" />
@@ -970,6 +1383,10 @@
       );
 
       el.innerHTML = `
+        <div class="no-print bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm font-semibold text-amber-950">Need a week-by-week attendance sheet for labour payment?</div>
+          <button onclick="attendanceView='weekly';switchTab('attendance')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Open Weekly Labour Report</button>
+        </div>
         <form onsubmit="addKharchi(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div><label class="field-label">Worker</label><select name="workerId" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">${workers.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}</select></div>
           <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="500" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
@@ -2358,9 +2775,6 @@
       })));
       addSheet('Attendance', pick(state.attendance).map(a => ({
         Date: a.date, Project: pName(a.projectId), Worker: wName(a.workerId), Status: a.status, OT: a.ot || 0
-      })));
-      addSheet('Kharchi', pick(state.kharchi).map(k => ({
-        Date: k.date, Project: pName(k.projectId), Worker: wName(k.workerId), Amount: k.amount, Note: k.note
       })));
       addSheet('Materials', pick(state.materials).map(m => ({
         Date: m.date, Project: pName(m.projectId), Material: m.item, Vendor: vendorLabel(m), Qty: m.qty, Used: m.used, InStock: +(m.qty - m.used).toFixed(2), Unit: m.unit, Rate: m.rate, TotalCost: m.qty * m.rate
