@@ -486,12 +486,25 @@ function initApp() {
     const floatingBtn = document.getElementById('floatingContactBtn');
     const floatingWaBtn = document.getElementById('floatingWhatsappBtn');
 
+    let waShowTimer = null;
+
     const handleFloatingBtns = () => {
         if (window.scrollY > 300) {
             if (floatingBtn) floatingBtn.classList.add('visible');
             // Stagger WhatsApp button appearance by 150ms
-            if (floatingWaBtn) setTimeout(() => floatingWaBtn.classList.add('visible'), 150);
+            if (floatingWaBtn && !waShowTimer && !floatingWaBtn.classList.contains('visible')) {
+                waShowTimer = setTimeout(() => {
+                    waShowTimer = null;
+                    if (window.scrollY > 300) {
+                        floatingWaBtn.classList.add('visible');
+                    }
+                }, 150);
+            }
         } else {
+            if (waShowTimer) {
+                clearTimeout(waShowTimer);
+                waShowTimer = null;
+            }
             if (floatingBtn) floatingBtn.classList.remove('visible');
             if (floatingWaBtn) floatingWaBtn.classList.remove('visible');
         }
