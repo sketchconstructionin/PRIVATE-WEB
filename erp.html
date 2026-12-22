@@ -1024,40 +1024,80 @@
       toast('Kharchi recorded');
     }
 
+    function vendorLabel(m) {
+      if (m.vendorId) {
+        const v = state.vendors.find(x => x.id === m.vendorId);
+        if (v) return v.company ? `${v.company} (${v.name})` : v.name;
+      }
+      return m.vendorName || '';
+    }
+
+    function vendorSelectOptions(selectedId = '', includeAddNew = false) {
+      return `<option value="">No Vendor</option>` +
+        state.vendors.map(v => {
+          const label = v.company ? `${v.company} (${v.name})` : v.name;
+          return `<option value="${esc(v.id)}" ${v.id === selectedId ? 'selected' : ''}>${esc(label)}</option>`;
+        }).join('') +
+        (includeAddNew ? `<option value="__new__">+ Add New Vendor...</option>` : '');
+    }
+
+    function toggleMatNewVendor(sel) {
+      const box = document.getElementById('matNewVendorBox');
+      if (!box) return;
+      const isNew = sel.value === '__new__';
+      box.classList.toggle('hidden', !isNew);
+      const nameInp = box.querySelector('[name="newVendorName"]');
+      if (nameInp) nameInp.required = isNew;
+    }
+
     function renderMaterials(el) {
       const items = filterBySearch(
         filterByRange(filterByProject(state.materials)),
-        m => `${m.item} ${pName(m.projectId)} ${m.unit}`
+        m => `${m.item} ${pName(m.projectId)} ${m.unit} ${vendorLabel(m)}`
       );
       const logs = filterByRange(filterByProject(state.materialLogs));
 
       el.innerHTML = `
-        <form onsubmit="addMaterial(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-6 gap-3">
-          <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">${projectOptions()}</select></div>
-          <div><label class="field-label">Material</label><input name="item" required placeholder="Cement / TMT" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
-          <div><label class="field-label">Qty Bought</label><input name="qty" type="number" min="0.01" step="any" required placeholder="100" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
-          <div><label class="field-label">Unit</label><input name="unit" placeholder="Bags / Kg" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
-          <div><label class="field-label">Rate (₹)</label><input name="rate" type="number" min="0" step="any" required placeholder="390" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
-          <div class="col-span-2 sm:col-span-1 flex items-end"><button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2">+ Purchase</button></div>
+        <form onsubmit="addMaterial(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">${projectOptions()}</select></div>
+            <div><label class="field-label">Material</label><input name="item" required placeholder="Cement / TMT" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+            <div><label class="field-label">Qty Bought</label><input name="qty" type="number" min="0.01" step="any" required placeholder="100" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+            <div><label class="field-label">Unit</label><input name="unit" placeholder="Bags / Kg" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+            <div><label class="field-label">Rate (₹)</label><input name="rate" type="number" min="0" step="any" required placeholder="390" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+            <div class="col-span-2 sm:col-span-1"><label class="field-label">Vendor</label><select name="vendorId" onchange="toggleMatNewVendor(this)" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">${vendorSelectOptions('', true)}</select></div>
+          </div>
+
+          <div id="matNewVendorBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <div class="sm:col-span-4 text-[11px] font-bold text-amber-900 uppercase tracking-wide">New Vendor Details (saved automatically to Vendors)</div>
+            <div><label class="field-label">Contact Name *</label><input name="newVendorName" placeholder="e.g., Rajesh Agarwal" class="w-full border border-amber-300 bg-white rounded-lg px-2.5 py-2 text-sm" /></div>
+            <div><label class="field-label">Shop / Company</label><input name="newVendorCompany" placeholder="e.g., Maa Sharda Traders" class="w-full border border-amber-300 bg-white rounded-lg px-2.5 py-2 text-sm" /></div>
+            <div><label class="field-label">Phone</label><input name="newVendorPhone" type="tel" placeholder="98XXXXXXXX" class="w-full border border-amber-300 bg-white rounded-lg px-2.5 py-2 text-sm" /></div>
+            <div><label class="field-label">GSTIN (Optional)</label><input name="newVendorGst" placeholder="22AAAAA0000A1Z5" class="w-full border border-amber-300 bg-white rounded-lg px-2.5 py-2 text-sm uppercase" /></div>
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto sm:px-6 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2.5 transition">+ Add Purchase</button>
         </form>
 
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <div class="flex-1 min-w-[200px]">${renderFilterBar('Search material or site...')}</div>
+          <div class="flex-1 min-w-[200px]">${renderFilterBar('Search material, site or vendor...')}</div>
           <button onclick="exportCSV('materials')" class="no-print text-xs px-3 py-2 border border-slate-300 bg-white rounded-lg font-semibold text-slate-700 hover:bg-slate-50">Export CSV</button>
         </div>
 
         <div class="hidden sm:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-xs text-slate-600 uppercase">
-              <tr><th class="p-3">Material</th><th class="p-3">Site</th><th class="p-3">In Stock</th><th class="p-3">Total Cost</th><th class="p-3 no-print">Action</th></tr>
+              <tr><th class="p-3">Material</th><th class="p-3">Site</th><th class="p-3">Vendor</th><th class="p-3">In Stock</th><th class="p-3">Total Cost</th><th class="p-3 no-print">Action</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${items.map(m => {
                 const rem = +(m.qty - m.used).toFixed(2);
                 const low = m.qty > 0 && (rem / m.qty) <= 0.2;
+                const vl = vendorLabel(m);
                 return `<tr>
                   <td class="p-3 font-medium text-slate-900">${esc(m.item)}<div class="text-xs text-slate-400">Bought: ${m.qty} ${esc(m.unit)} • Used: ${+m.used.toFixed(2)} • ${inr(m.rate)}/${esc(m.unit)}</div></td>
                   <td class="p-3 text-xs text-slate-600">${esc(pName(m.projectId))}</td>
+                  <td class="p-3 text-xs">${vl ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-medium">${esc(vl)}</span>` : '<span class="text-slate-400">—</span>'}</td>
                   <td class="p-3 font-bold ${low ? 'text-rose-600' : 'text-amber-700'}">${rem} ${esc(m.unit)} ${low ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">LOW</span>' : ''}</td>
                   <td class="p-3 font-medium">${inr(m.qty * m.rate)}</td>
                   <td class="p-3 no-print whitespace-nowrap space-x-1">
@@ -1066,7 +1106,7 @@
                     <button onclick="delWithConfirm('materials','${esc(m.id)}','Delete material?','Remove ${esc(m.item)} from stock?')" class="text-xs px-2 py-1 text-rose-600 hover:bg-rose-50 rounded">Delete</button>
                   </td>
                 </tr>`;
-              }).join('') || '<tr><td colspan="5" class="p-6 text-center text-sm text-slate-500">No material entries found.</td></tr>'}
+              }).join('') || '<tr><td colspan="6" class="p-6 text-center text-sm text-slate-500">No material entries found.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -1075,12 +1115,14 @@
           ${items.map(m => {
             const rem = +(m.qty - m.used).toFixed(2);
             const low = m.qty > 0 && (rem / m.qty) <= 0.2;
+            const vl = vendorLabel(m);
             return `
               <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
                 <div class="flex justify-between items-start gap-2">
                   <div>
                     <div class="font-bold text-slate-900">${esc(m.item)}</div>
                     <div class="text-xs text-slate-500">${esc(pName(m.projectId))} • ${inr(m.rate)}/${esc(m.unit)}</div>
+                    ${vl ? `<div class="mt-1"><span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-medium">Vendor: ${esc(vl)}</span></div>` : ''}
                   </div>
                   <div class="text-right">
                     <div class="font-bold ${low ? 'text-rose-600' : 'text-amber-700'}">${rem} ${esc(m.unit)}</div>
@@ -1115,18 +1157,47 @@
     function addMaterial(e) {
       e.preventDefault();
       const f = new FormData(e.target);
+      const projectId = f.get('projectId');
+      let vendorId = String(f.get('vendorId') || '');
+      let vendorName = '';
+
+      if (vendorId === '__new__') {
+        const vName = String(f.get('newVendorName') || '').trim();
+        if (!vName) return toast('Enter the new vendor contact name', 'error');
+        const newVendor = {
+          id: uid('v'),
+          name: vName,
+          company: String(f.get('newVendorCompany') || '').trim(),
+          category: 'Misc',
+          phone: String(f.get('newVendorPhone') || '').trim(),
+          gst: String(f.get('newVendorGst') || '').trim().toUpperCase(),
+          projectId: projectId || 'all',
+          balance: 0,
+          location: '',
+          notes: `Added from material purchase (${String(f.get('item') || '').trim()})`
+        };
+        state.vendors.unshift(newVendor);
+        vendorId = newVendor.id;
+        vendorName = newVendor.company ? `${newVendor.company} (${newVendor.name})` : newVendor.name;
+      } else if (vendorId) {
+        const v = state.vendors.find(x => x.id === vendorId);
+        if (v) vendorName = v.company ? `${v.company} (${v.name})` : v.name;
+      }
+
       state.materials.unshift({
         id: uid('m'),
         date: today(),
-        projectId: f.get('projectId'),
-        item: f.get('item').trim(),
+        projectId,
+        item: String(f.get('item') || '').trim(),
         qty: Number(f.get('qty')),
         used: 0,
-        unit: f.get('unit').trim() || 'Units',
-        rate: Number(f.get('rate'))
+        unit: String(f.get('unit') || '').trim() || 'Units',
+        rate: Number(f.get('rate')),
+        vendorId,
+        vendorName
       });
       save(); render();
-      toast('Material purchase added');
+      toast(vendorName ? `Purchase saved with vendor (${vendorName})` : 'Material purchase added');
     }
 
     function openIssueModal(id) {
@@ -1512,8 +1583,8 @@
         rows = [['Date', 'Worker', 'Site', 'Amount (INR)', 'Note']];
         filterByProject(state.kharchi).forEach(k => rows.push([k.date, wName(k.workerId), pName(k.projectId), k.amount, k.note]));
       } else if (type === 'materials') {
-        rows = [['Date', 'Site', 'Material', 'Qty Bought', 'Used', 'In Stock', 'Unit', 'Rate (INR)', 'Total Cost']];
-        filterByProject(state.materials).forEach(m => rows.push([m.date, pName(m.projectId), m.item, m.qty, m.used, +(m.qty - m.used).toFixed(2), m.unit, m.rate, m.qty * m.rate]));
+        rows = [['Date', 'Site', 'Material', 'Vendor', 'Qty Bought', 'Used', 'In Stock', 'Unit', 'Rate (INR)', 'Total Cost']];
+        filterByProject(state.materials).forEach(m => rows.push([m.date, pName(m.projectId), m.item, vendorLabel(m), m.qty, m.used, +(m.qty - m.used).toFixed(2), m.unit, m.rate, m.qty * m.rate]));
       } else if (type === 'payments') {
         rows = [['Date', 'Site', 'Amount (INR)', 'Mode', 'Note']];
         filterByProject(state.payments).forEach(p => rows.push([p.date, pName(p.projectId), p.amount, p.mode, p.note]));
@@ -1587,7 +1658,10 @@
             <div><label class="field-label">Qty Bought</label><input name="qty" type="number" min="0.01" step="any" required value="${Number(rec.qty || 0)}" class="${inpCls}" /></div>
             <div><label class="field-label">Unit</label><input name="unit" value="${esc(rec.unit || 'Units')}" class="${inpCls}" /></div>
           </div>
-          <div><label class="field-label">Rate (₹)</label><input name="rate" type="number" min="0" step="any" required value="${Number(rec.rate || 0)}" class="${inpCls}" /></div>`;
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Rate (₹)</label><input name="rate" type="number" min="0" step="any" required value="${Number(rec.rate || 0)}" class="${inpCls}" /></div>
+            <div><label class="field-label">Vendor</label><select name="vendorId" class="${inpCls}">${vendorSelectOptions(rec.vendorId || '', false)}</select></div>
+          </div>`;
       } else if (type === 'payments') {
         titleEl.textContent = 'Edit Client Payment';
         fieldsEl.innerHTML = `
@@ -1655,11 +1729,15 @@
         rec.note = String(f.get('note') || '').trim() || 'Kharchi';
       } else if (type === 'materials') {
         const newQty = Number(f.get('qty') || 0);
+        const vId = String(f.get('vendorId') || '');
+        const vObj = vId ? state.vendors.find(x => x.id === vId) : null;
         rec.projectId = f.get('projectId');
         rec.item = String(f.get('item') || '').trim();
         rec.qty = Math.max(rec.used || 0, newQty);
         rec.unit = String(f.get('unit') || '').trim() || 'Units';
         rec.rate = Number(f.get('rate') || 0);
+        rec.vendorId = vId;
+        rec.vendorName = vObj ? (vObj.company ? `${vObj.company} (${vObj.name})` : vObj.name) : '';
       } else if (type === 'payments') {
         rec.projectId = f.get('projectId');
         rec.amount = Number(f.get('amount') || 0);
@@ -1769,7 +1847,7 @@
         Date: k.date, Project: pName(k.projectId), Worker: wName(k.workerId), Amount: k.amount, Note: k.note
       })));
       addSheet('Materials', pick(state.materials).map(m => ({
-        Date: m.date, Project: pName(m.projectId), Material: m.item, Qty: m.qty, Used: m.used, InStock: +(m.qty - m.used).toFixed(2), Unit: m.unit, Rate: m.rate, TotalCost: m.qty * m.rate
+        Date: m.date, Project: pName(m.projectId), Material: m.item, Vendor: vendorLabel(m), Qty: m.qty, Used: m.used, InStock: +(m.qty - m.used).toFixed(2), Unit: m.unit, Rate: m.rate, TotalCost: m.qty * m.rate
       })));
       addSheet('Payments', pick(state.payments).map(p => ({
         Date: p.date, Project: pName(p.projectId), Amount: p.amount, Mode: p.mode, Note: p.note
@@ -1886,7 +1964,9 @@
             qty: Number(pickField(r, 'qty', 'qtybought', 'quantity') || 0),
             used: Number(pickField(r, 'used') || 0),
             unit: String(pickField(r, 'unit') || 'Units'),
-            rate: Number(pickField(r, 'rate', 'price') || 0)
+            rate: Number(pickField(r, 'rate', 'price') || 0),
+            vendorId: '',
+            vendorName: String(pickField(r, 'vendor', 'supplier', 'vendorname') || '')
           });
           n++;
         });
