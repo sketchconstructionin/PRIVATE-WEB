@@ -250,6 +250,44 @@
     </div>
   </div>
 
+  <!-- Pay Vendor Modal -->
+  <div id="payVendorModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('payVendorModal')">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-900">Record Vendor Payment</h3>
+        <button onclick="closeModal('payVendorModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="pvVendorInfo" class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700"></div>
+      <form onsubmit="saveVendorPayment(event)" class="space-y-3">
+        <input type="hidden" id="pvVendorId" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="field-label" for="pvAmount">Amount Paid (₹)</label><input id="pvAmount" type="number" min="1" step="any" required placeholder="5000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label class="field-label" for="pvDate">Date</label><input id="pvDate" type="date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="field-label" for="pvMode">Payment Mode</label><select id="pvMode" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"><option>UPI</option><option>NEFT</option><option>RTGS</option><option>Cash</option><option>Cheque</option></select></div>
+          <div><label class="field-label" for="pvProject">Site</label><select id="pvProject" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select></div>
+        </div>
+        <div><label class="field-label" for="pvNote">Bill No. / Reference / Note</label><input id="pvNote" placeholder="e.g., Inv #104 cement settlement" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2.5 rounded-lg text-sm transition">Save Payment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vendor Ledger Statement Modal -->
+  <div id="vendorLedgerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('vendorLedgerModal')">
+    <div class="bg-white rounded-xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <h3 id="vlTitle" class="font-bold text-slate-900">Vendor Ledger</h3>
+          <p id="vlSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('vendorLedgerModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="vlBody" class="space-y-3"></div>
+    </div>
+  </div>
+
   <!-- Reusable Edit Record Modal -->
   <div id="editRecordModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('editRecordModal')">
     <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -370,7 +408,8 @@
         payments: [],
         expenses: [],
         schedule: [],
-        vendors: []
+        vendors: [],
+        vendorPayments: []
       };
     }
 
@@ -393,7 +432,8 @@
           payments: Array.isArray(parsed.payments) ? parsed.payments : fallback.payments,
           expenses: Array.isArray(parsed.expenses) ? parsed.expenses : fallback.expenses,
           schedule: Array.isArray(parsed.schedule) ? parsed.schedule : fallback.schedule,
-          vendors: Array.isArray(parsed.vendors) ? parsed.vendors : []
+          vendors: Array.isArray(parsed.vendors) ? parsed.vendors : [],
+          vendorPayments: Array.isArray(parsed.vendorPayments) ? parsed.vendorPayments : []
         };
       } catch (err) {
         console.warn('Corrupted localStorage data, resetting to defaults:', err);
@@ -563,6 +603,7 @@
           state.payments = state.payments.filter(x => x.projectId !== id);
           state.expenses = state.expenses.filter(x => x.projectId !== id);
           state.schedule = state.schedule.filter(x => x.projectId !== id);
+          state.vendorPayments = state.vendorPayments.filter(x => x.projectId !== id);
           if (state.selectedProject === id) state.selectedProject = 'all';
           save();
           populateProjectSelect();
@@ -1495,12 +1536,27 @@
       if (nameInp) nameInp.required = isNew;
     }
 
+    function toggleMatPayStatus(sel) {
+      const wrap = document.getElementById('matPaidNowWrap');
+      if (!wrap) return;
+      const isPartial = sel.value === 'partial';
+      wrap.classList.toggle('hidden', !isPartial);
+      const inp = wrap.querySelector('[name="paidAmount"]');
+      if (inp) inp.required = isPartial;
+    }
+
     function renderMaterials(el) {
       const items = filterBySearch(
         filterByRange(filterByProject(state.materials)),
-        m => `${m.item} ${pName(m.projectId)} ${m.unit} ${vendorLabel(m)}`
+        m => `${m.item} ${pName(m.projectId)} ${m.unit} ${vendorLabel(m)} ${m.paymentStatus || ''}`
       );
       const logs = filterByRange(filterByProject(state.materialLogs));
+      const matBadge = m => {
+        const due = calcMaterialDue(m);
+        if (due > 0) return `<div class="mt-0.5"><span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">${m.paymentStatus === 'partial' ? 'PARTIAL DUE ' : 'CREDIT DUE '}${inr(due)}</span></div>`;
+        if (m.vendorId) return `<div class="mt-0.5"><span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">PAID</span></div>`;
+        return '';
+      };
 
       el.innerHTML = `
         <form onsubmit="addMaterial(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
@@ -1521,7 +1577,21 @@
             <div><label class="field-label">GSTIN (Optional)</label><input name="newVendorGst" placeholder="22AAAAA0000A1Z5" class="w-full border border-amber-300 bg-white rounded-lg px-2.5 py-2 text-sm uppercase" /></div>
           </div>
 
-          <button type="submit" class="w-full sm:w-auto sm:px-6 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2.5 transition">+ Add Purchase</button>
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-48">
+              <label class="field-label">Bill Payment Status</label>
+              <select name="paymentStatus" onchange="toggleMatPayStatus(this)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">
+                <option value="paid">Paid Full</option>
+                <option value="credit">Credit (Unpaid — Add to Due)</option>
+                <option value="partial">Partial Paid</option>
+              </select>
+            </div>
+            <div id="matPaidNowWrap" class="hidden w-full sm:w-44">
+              <label class="field-label">Paid Now (₹)</label>
+              <input name="paidAmount" type="number" min="0" step="any" placeholder="e.g., 10000" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full sm:w-auto sm:px-6 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2.5 transition">+ Add Purchase</button>
+          </div>
         </form>
 
         <div class="flex flex-wrap justify-between items-center gap-2">
@@ -1542,7 +1612,7 @@
                 return `<tr>
                   <td class="p-3 font-medium text-slate-900">${esc(m.item)}<div class="text-xs text-slate-400">Bought: ${m.qty} ${esc(m.unit)} • Used: ${+m.used.toFixed(2)} • ${inr(m.rate)}/${esc(m.unit)}</div></td>
                   <td class="p-3 text-xs text-slate-600">${esc(pName(m.projectId))}</td>
-                  <td class="p-3 text-xs">${vl ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-medium">${esc(vl)}</span>` : '<span class="text-slate-400">—</span>'}</td>
+                  <td class="p-3 text-xs">${vl ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-medium">${esc(vl)}</span>` : '<span class="text-slate-400">—</span>'}${matBadge(m)}</td>
                   <td class="p-3 font-bold ${low ? 'text-rose-600' : 'text-amber-700'}">${rem} ${esc(m.unit)} ${low ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">LOW</span>' : ''}</td>
                   <td class="p-3 font-medium">${inr(m.qty * m.rate)}</td>
                   <td class="p-3 no-print whitespace-nowrap space-x-1">
@@ -1568,6 +1638,7 @@
                     <div class="font-bold text-slate-900">${esc(m.item)}</div>
                     <div class="text-xs text-slate-500">${esc(pName(m.projectId))} • ${inr(m.rate)}/${esc(m.unit)}</div>
                     ${vl ? `<div class="mt-1"><span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-medium">Vendor: ${esc(vl)}</span></div>` : ''}
+                    ${matBadge(m)}
                   </div>
                   <div class="text-right">
                     <div class="font-bold ${low ? 'text-rose-600' : 'text-amber-700'}">${rem} ${esc(m.unit)}</div>
@@ -1603,15 +1674,24 @@
       e.preventDefault();
       const f = new FormData(e.target);
       const projectId = f.get('projectId');
+      const qty = Number(f.get('qty'));
+      const rate = Number(f.get('rate'));
+      const totalCost = qty * rate;
+      const paymentStatus = String(f.get('paymentStatus') || 'paid');
+      const paidAmount = paymentStatus === 'paid'
+        ? totalCost
+        : paymentStatus === 'partial'
+          ? Math.max(0, Math.min(totalCost, Number(f.get('paidAmount') || 0)))
+          : 0;
       let vendorId = String(f.get('vendorId') || '');
       let vendorName = '';
 
       if (vendorId === '__new__') {
-        const vName = String(f.get('newVendorName') || '').trim();
-        if (!vName) return toast('Enter the new vendor contact name', 'error');
+        const vNameInput = String(f.get('newVendorName') || '').trim();
+        if (!vNameInput) return toast('Enter the new vendor contact name', 'error');
         const newVendor = {
           id: uid('v'),
-          name: vName,
+          name: vNameInput,
           company: String(f.get('newVendorCompany') || '').trim(),
           category: 'Misc',
           phone: String(f.get('newVendorPhone') || '').trim(),
@@ -1629,20 +1709,27 @@
         if (v) vendorName = v.company ? `${v.company} (${v.name})` : v.name;
       }
 
+      if ((paymentStatus === 'credit' || paymentStatus === 'partial') && !vendorId) {
+        return toast('Select or add a vendor to track credit due', 'error');
+      }
+
       state.materials.unshift({
         id: uid('m'),
         date: today(),
         projectId,
         item: String(f.get('item') || '').trim(),
-        qty: Number(f.get('qty')),
+        qty,
         used: 0,
         unit: String(f.get('unit') || '').trim() || 'Units',
-        rate: Number(f.get('rate')),
+        rate,
         vendorId,
-        vendorName
+        vendorName,
+        paymentStatus,
+        paidAmount
       });
       save(); render();
-      toast(vendorName ? `Purchase saved with vendor (${vendorName})` : 'Material purchase added');
+      const due = totalCost - paidAmount;
+      toast(due > 0 && vendorName ? `Purchase saved • ${inr(due)} added to ${vendorName} due` : (vendorName ? `Purchase saved with vendor (${vendorName})` : 'Material purchase added'));
     }
 
     function openIssueModal(id) {
@@ -1811,18 +1898,213 @@
       'Paint / Putty', 'Tiles & Marble', 'Transport / Machinery', 'Misc'
     ];
 
+    function vName(id) {
+      const v = state.vendors.find(x => x.id === id);
+      if (!v) return 'Unknown Vendor';
+      return v.company ? `${v.company} (${v.name})` : v.name;
+    }
+
+    function calcMaterialDue(m) {
+      const total = Number(m.qty || 0) * Number(m.rate || 0);
+      const ps = m.paymentStatus || 'paid';
+      if (ps === 'credit') return total;
+      if (ps === 'partial') return Math.max(0, total - Number(m.paidAmount || 0));
+      return 0;
+    }
+
+    function calcVendorLedger(vendor) {
+      const openingBalance = Number(vendor.balance || 0);
+      const bills = state.materials.filter(m => m.vendorId === vendor.id);
+      const totalPurchases = bills.reduce((s, m) => s + (Number(m.qty || 0) * Number(m.rate || 0)), 0);
+      const totalCreditDue = bills.reduce((s, m) => s + calcMaterialDue(m), 0);
+      const totalPaidAtPurchase = totalPurchases - totalCreditDue;
+      const pays = state.vendorPayments.filter(vp => vp.vendorId === vendor.id);
+      const paymentsMade = pays.reduce((s, vp) => s + Number(vp.amount || 0), 0);
+      const totalPaid = totalPaidAtPurchase + paymentsMade;
+      const netDue = openingBalance + totalCreditDue - paymentsMade;
+      return { openingBalance, bills, pays, totalPurchases, totalCreditDue, totalPaidAtPurchase, paymentsMade, totalPaid, netDue };
+    }
+
+    function openPayVendorModal(vendorId) {
+      const v = state.vendors.find(x => x.id === vendorId);
+      if (!v) return;
+      const l = calcVendorLedger(v);
+      document.getElementById('pvVendorId').value = v.id;
+      document.getElementById('pvVendorInfo').innerHTML = `<b>${esc(vName(v.id))}</b> — Current Due: <b class="${l.netDue > 0 ? 'text-rose-600' : 'text-emerald-700'}">${inr(l.netDue)}</b>`;
+      document.getElementById('pvProject').innerHTML = `<option value="all">General (All Sites)</option>` + projectOptions(v.projectId !== 'all' ? v.projectId : '');
+      document.getElementById('pvAmount').value = l.netDue > 0 ? l.netDue : '';
+      document.getElementById('pvDate').value = today();
+      document.getElementById('pvMode').value = 'UPI';
+      document.getElementById('pvNote').value = '';
+      openModal('payVendorModal');
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    function saveVendorPayment(e) {
+      e.preventDefault();
+      const vendorId = document.getElementById('pvVendorId').value;
+      const v = state.vendors.find(x => x.id === vendorId);
+      if (!v) return;
+      const amount = Number(document.getElementById('pvAmount').value || 0);
+      if (amount <= 0) return toast('Enter a valid amount', 'error');
+      state.vendorPayments.unshift({
+        id: uid('vp'),
+        date: document.getElementById('pvDate').value || today(),
+        vendorId: v.id,
+        projectId: document.getElementById('pvProject').value || 'all',
+        amount,
+        mode: document.getElementById('pvMode').value || 'UPI',
+        note: document.getElementById('pvNote').value.trim() || 'Vendor payment'
+      });
+      closeModal('payVendorModal');
+      save(); render();
+      toast(`Paid ${inr(amount)} to ${v.company || v.name}`);
+    }
+
+    function buildVendorLedgerText(v, l) {
+      const lines = [
+        `*SKETCH CONSTRUCTION — VENDOR STATEMENT*`,
+        `Vendor: *${vName(v.id)}*`,
+        v.phone ? `Phone: ${v.phone}` : null,
+        v.gst ? `GSTIN: ${v.gst}` : null,
+        `Date: ${today()}`,
+        '',
+        l.openingBalance ? `Opening Due: ${inr(l.openingBalance)}` : null,
+        `Total Purchases: ${inr(l.totalPurchases)}`,
+        `Total Paid: ${inr(l.totalPaid)}`,
+        `*Balance Due: ${inr(l.netDue)}*`,
+        ''
+      ].filter(x => x !== null);
+      if (l.bills.length) {
+        lines.push(`*Recent Bills:*`);
+        l.bills.slice(0, 8).forEach(m => {
+          const tot = Number(m.qty || 0) * Number(m.rate || 0);
+          const due = calcMaterialDue(m);
+          lines.push(`• ${m.date}: ${m.item} (${m.qty} ${m.unit}) = ${inr(tot)}${due > 0 ? ' [Due ' + inr(due) + ']' : ' [Paid]'}`);
+        });
+        lines.push('');
+      }
+      if (l.pays.length) {
+        lines.push(`*Payments Made:*`);
+        l.pays.slice(0, 8).forEach(vp => {
+          lines.push(`• ${vp.date}: -${inr(vp.amount)} (${vp.mode}${vp.note ? ' - ' + vp.note : ''})`);
+        });
+      }
+      lines.push(`\n— Sketch Construction`);
+      return lines.join('\n');
+    }
+
+    function shareVendorStatementWA(vendorId) {
+      const v = state.vendors.find(x => x.id === vendorId);
+      if (!v) return;
+      const l = calcVendorLedger(v);
+      const digits = String(v.phone || '').replace(/\D/g, '');
+      const waNum = digits.length === 10 ? '91' + digits : digits;
+      const txt = encodeURIComponent(buildVendorLedgerText(v, l));
+      window.open(waNum ? `https://wa.me/${waNum}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank', 'noopener');
+    }
+
+    function openVendorLedger(vendorId) {
+      const v = state.vendors.find(x => x.id === vendorId);
+      if (!v) return;
+      const l = calcVendorLedger(v);
+      document.getElementById('vlTitle').textContent = v.company || v.name;
+      document.getElementById('vlSubtitle').textContent = `${v.company ? v.name + ' • ' : ''}${v.category || 'Supplier'}${v.gst ? ' • GST: ' + v.gst : ''}`;
+
+      const entries = [];
+      if (l.openingBalance !== 0) {
+        entries.push({ date: '0000-00-00', type: 'opening', title: 'Opening / Previous Balance', sub: 'Manual starting due', debit: l.openingBalance > 0 ? l.openingBalance : 0, credit: l.openingBalance < 0 ? Math.abs(l.openingBalance) : 0 });
+      }
+      l.bills.forEach(m => {
+        const tot = Number(m.qty || 0) * Number(m.rate || 0);
+        const due = calcMaterialDue(m);
+        const paidNow = tot - due;
+        entries.push({ date: m.date, type: 'bill', title: `${m.item} (${m.qty} ${m.unit} @ ${inr(m.rate)})`, sub: `${pName(m.projectId)} • ${m.paymentStatus || 'paid'}${paidNow > 0 && due > 0 ? ' (paid ' + inr(paidNow) + ')' : ''}`, debit: due, credit: 0, total: tot });
+      });
+      l.pays.forEach(vp => {
+        entries.push({ date: vp.date, type: 'payment', title: `Payment (${vp.mode})`, sub: `${vp.projectId === 'all' ? 'All Sites' : pName(vp.projectId)} • ${vp.note || ''}`, debit: 0, credit: Number(vp.amount || 0), id: vp.id });
+      });
+      entries.sort((a, b) => a.date.localeCompare(b.date));
+
+      let running = 0;
+      const rowsHtml = entries.map(en => {
+        running += (en.debit - en.credit);
+        const isPay = en.type === 'payment';
+        return `
+          <div class="py-2.5 flex items-start justify-between gap-2 text-xs border-b border-slate-100 last:border-0">
+            <div class="min-w-0">
+              <div class="font-semibold ${isPay ? 'text-emerald-700' : 'text-slate-900'}">${esc(en.title)}</div>
+              <div class="text-[11px] text-slate-500">${en.type === 'opening' ? 'Opening' : esc(en.date)} • ${esc(en.sub)}${en.type === 'bill' ? ' • Bill ' + inr(en.total) : ''}</div>
+            </div>
+            <div class="text-right shrink-0">
+              ${en.debit ? `<div class="font-bold text-rose-600">+${inr(en.debit)} due</div>` : ''}
+              ${en.credit ? `<div class="font-bold text-emerald-700">-${inr(en.credit)} paid</div>` : ''}
+              ${!en.debit && !en.credit ? `<div class="font-semibold text-slate-400">Paid on bill</div>` : ''}
+              <div class="text-[10px] text-slate-500">Bal: <b>${inr(running)}</b></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('vlBody').innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5"><div class="text-[10px] text-slate-500">Billed</div><div class="font-bold text-xs sm:text-sm text-slate-900">${inr(l.totalPurchases)}</div></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5"><div class="text-[10px] text-emerald-800">Paid</div><div class="font-bold text-xs sm:text-sm text-emerald-700">${inr(l.totalPaid)}</div></div>
+          <div class="${l.netDue > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border rounded-lg p-2.5"><div class="text-[10px] ${l.netDue > 0 ? 'text-rose-800' : 'text-emerald-800'}">Balance Due</div><div class="font-bold text-xs sm:text-sm ${l.netDue > 0 ? 'text-rose-700' : 'text-emerald-700'}">${inr(l.netDue)}</div></div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="closeModal('vendorLedgerModal');openPayVendorModal('${esc(v.id)}')" class="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs">+ Record Payment</button>
+          <button onclick="shareVendorStatementWA('${esc(v.id)}')" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs">WhatsApp Statement</button>
+        </div>
+        <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl px-3">
+          ${rowsHtml || '<p class="text-xs text-slate-500 py-6 text-center">No bills or payments recorded for this vendor yet.</p>'}
+        </div>`;
+      openModal('vendorLedgerModal');
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    function deleteVendor(id) {
+      const v = state.vendors.find(x => x.id === id);
+      if (!v) return;
+      confirmDelete(
+        `Delete vendor "${v.company || v.name}"?`,
+        'Their payment history entries will be removed. Material purchase entries will remain.',
+        () => {
+          state.vendors = state.vendors.filter(x => x.id !== id);
+          state.vendorPayments = state.vendorPayments.filter(vp => vp.vendorId !== id);
+          save(); render();
+          toast('Vendor deleted');
+        }
+      );
+    }
+
     function renderVendors(el) {
       const base = state.selectedProject === 'all'
         ? state.vendors
         : state.vendors.filter(v => !v.projectId || v.projectId === 'all' || v.projectId === state.selectedProject);
       const items = filterBySearch(base, v => `${v.name} ${v.company} ${v.category} ${v.phone} ${v.gst} ${v.location} ${v.notes} ${v.projectId === 'all' ? 'general' : pName(v.projectId)}`);
-      const totalDue = items.reduce((s, v) => s + Number(v.balance || 0), 0);
+      const ledgers = items.map(v => ({ v, l: calcVendorLedger(v) }));
+      const totalBilled = ledgers.reduce((s, x) => s + x.l.totalPurchases, 0);
+      const totalPaid = ledgers.reduce((s, x) => s + x.l.totalPaid, 0);
+      const totalDue = ledgers.reduce((s, x) => s + x.l.netDue, 0);
+
+      const vpHistory = filterBySearch(
+        filterByRange(state.selectedProject === 'all' ? state.vendorPayments : state.vendorPayments.filter(vp => vp.projectId === 'all' || vp.projectId === state.selectedProject)),
+        vp => `${vName(vp.vendorId)} ${vp.mode} ${vp.note} ${vp.date} ${pName(vp.projectId)}`
+      );
 
       el.innerHTML = `
-        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-xs text-slate-500 font-medium">Total Vendors</div>
             <div class="text-xl font-bold text-slate-900 mt-1">${items.length}</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Total Purchased</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">${inr(totalBilled)}</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Total Paid</div>
+            <div class="text-xl font-bold text-emerald-700 mt-1">${inr(totalPaid)}</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-xs text-slate-500 font-medium">Payable Balance Due</div>
@@ -1837,7 +2119,7 @@
           <div><label class="field-label">Phone Number</label><input name="phone" type="tel" placeholder="98XXXXXXXX" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div><label class="field-label">GSTIN (Optional)</label><input name="gst" placeholder="22AAAAA0000A1Z5" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm uppercase" /></div>
           <div><label class="field-label">Assigned Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"><option value="all">General (All Sites)</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${state.selectedProject === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
-          <div><label class="field-label">Balance Due (₹)</label><input name="balance" type="number" step="any" placeholder="0" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Opening / Prev. Due (₹)</label><input name="balance" type="number" step="any" placeholder="0" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div><label class="field-label">Address / Location</label><input name="location" placeholder="Area / Market / City" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div class="sm:col-span-3"><label class="field-label">Notes / Material Details</label><input name="notes" placeholder="e.g., UltraTech dealer, 15-day credit terms" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div class="flex items-end"><button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2.5">+ Add Vendor</button></div>
@@ -1854,7 +2136,7 @@
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          ${items.map(v => {
+          ${ledgers.map(({ v, l }) => {
             const digits = String(v.phone || '').replace(/\D/g, '');
             const waNum = digits.length === 10 ? '91' + digits : digits;
             const waText = encodeURIComponent(`Hello ${v.name || v.company}, regarding Sketch Construction (${v.category}).`);
@@ -1870,9 +2152,13 @@
                     </div>
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-[10px] text-slate-400">Due</div>
-                    <div class="font-bold text-sm ${Number(v.balance || 0) > 0 ? 'text-rose-600' : 'text-emerald-600'}">${inr(v.balance || 0)}</div>
+                    <div class="text-[10px] text-slate-400">Net Due</div>
+                    <div class="font-bold text-sm ${l.netDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">${inr(l.netDue)}</div>
                   </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px] bg-slate-50 border border-slate-100 rounded-lg p-2">
+                  <div><span class="text-slate-500">Billed:</span> <b>${inr(l.totalPurchases)}</b></div>
+                  <div class="text-right"><span class="text-slate-500">Paid:</span> <b class="text-emerald-700">${inr(l.totalPaid)}</b></div>
                 </div>
                 <div class="text-xs text-slate-600 space-y-0.5 flex-1">
                   ${v.phone ? `<div><b>Phone:</b> ${esc(v.phone)}</div>` : ''}
@@ -1880,14 +2166,38 @@
                   ${v.location ? `<div><b>Location:</b> ${esc(v.location)}</div>` : ''}
                   ${v.notes ? `<div class="text-slate-500 italic pt-0.5">${esc(v.notes)}</div>` : ''}
                 </div>
-                <div class="no-print flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-                  ${digits ? `<a href="tel:${esc(digits)}" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">Call</a>` : ''}
-                  ${digits ? `<a href="https://wa.me/${esc(waNum)}?text=${waText}" target="_blank" rel="noopener" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">WhatsApp</a>` : ''}
-                  <button onclick="openEditRecord('vendors','${esc(v.id)}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium ml-auto">Edit</button>
-                  <button onclick="delWithConfirm('vendors','${esc(v.id)}','Delete vendor?','Remove ${esc(v.company || v.name)} from vendors?')" class="text-xs px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 font-medium">Delete</button>
+                <div class="no-print grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+                  <button onclick="openPayVendorModal('${esc(v.id)}')" class="text-xs py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold">+ Pay Vendor</button>
+                  <button onclick="openVendorLedger('${esc(v.id)}')" class="text-xs py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold">View Ledger</button>
+                </div>
+                <div class="no-print flex flex-wrap items-center gap-1.5">
+                  ${digits ? `<a href="tel:${esc(digits)}" class="text-xs px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">Call</a>` : ''}
+                  ${digits ? `<a href="https://wa.me/${esc(waNum)}?text=${waText}" target="_blank" rel="noopener" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">WhatsApp</a>` : ''}
+                  <button onclick="openEditRecord('vendors','${esc(v.id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium ml-auto">Edit</button>
+                  <button onclick="deleteVendor('${esc(v.id)}')" class="text-xs px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-medium">Delete</button>
                 </div>
               </div>`;
           }).join('') || '<div class="sm:col-span-2 lg:col-span-3 bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No vendors added yet. Add your first supplier above.</div>'}
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-bold text-slate-900 text-sm">Vendor Payment History (${vpHistory.length})</h3>
+            <button onclick="exportCSV('vendorPayments')" class="no-print text-xs px-3 py-1.5 border border-slate-300 rounded-lg font-semibold text-slate-700 hover:bg-slate-50">Export CSV</button>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${vpHistory.map(vp => `
+              <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div>
+                  <div class="font-semibold text-slate-800">${esc(vName(vp.vendorId))} — <span class="text-emerald-700">${inr(vp.amount)}</span></div>
+                  <div class="text-xs text-slate-500">${esc(vp.date)} • ${esc(vp.mode)} • ${vp.projectId === 'all' ? 'All Sites' : esc(pName(vp.projectId))} • ${esc(vp.note || '')}</div>
+                </div>
+                <div class="no-print flex items-center gap-1">
+                  <button onclick="openEditRecord('vendorPayments','${esc(vp.id)}')" class="text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-medium">Edit</button>
+                  <button onclick="delWithConfirm('vendorPayments','${esc(vp.id)}','Delete vendor payment?','Remove ${inr(vp.amount)} payment to ${esc(vName(vp.vendorId))}?')" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded font-medium">Delete</button>
+                </div>
+              </div>`).join('') || '<p class="text-xs text-slate-500 py-3">No vendor bill payments recorded yet. Tap <b>+ Pay Vendor</b> on any vendor card above.</p>'}
+          </div>
         </div>`;
     }
 
@@ -2488,7 +2798,8 @@
             ...fallback,
             ...parsed,
             materialLogs: Array.isArray(parsed.materialLogs) ? parsed.materialLogs : [],
-            vendors: Array.isArray(parsed.vendors) ? parsed.vendors : []
+            vendors: Array.isArray(parsed.vendors) ? parsed.vendors : [],
+            vendorPayments: Array.isArray(parsed.vendorPayments) ? parsed.vendorPayments : []
           };
           save();
           populateProjectSelect();
@@ -2524,8 +2835,12 @@
         rows = [['Date', 'Worker', 'Site', 'Amount (INR)', 'Note']];
         filterByProject(state.kharchi).forEach(k => rows.push([k.date, wName(k.workerId), pName(k.projectId), k.amount, k.note]));
       } else if (type === 'materials') {
-        rows = [['Date', 'Site', 'Material', 'Vendor', 'Qty Bought', 'Used', 'In Stock', 'Unit', 'Rate (INR)', 'Total Cost']];
-        filterByProject(state.materials).forEach(m => rows.push([m.date, pName(m.projectId), m.item, vendorLabel(m), m.qty, m.used, +(m.qty - m.used).toFixed(2), m.unit, m.rate, m.qty * m.rate]));
+        rows = [['Date', 'Site', 'Material', 'Vendor', 'Qty Bought', 'Used', 'In Stock', 'Unit', 'Rate (INR)', 'Total Cost', 'Payment Status', 'Paid At Purchase', 'Credit Due']];
+        filterByProject(state.materials).forEach(m => {
+          const totalCost = Number(m.qty || 0) * Number(m.rate || 0);
+          const due = calcMaterialDue(m);
+          rows.push([m.date, pName(m.projectId), m.item, vendorLabel(m), m.qty, m.used, +(m.qty - m.used).toFixed(2), m.unit, m.rate, totalCost, m.paymentStatus || 'paid', totalCost - due, due]);
+        });
       } else if (type === 'payments') {
         rows = [['Date', 'Site', 'Amount (INR)', 'Mode', 'Note']];
         filterByProject(state.payments).forEach(p => rows.push([p.date, pName(p.projectId), p.amount, p.mode, p.note]));
@@ -2536,8 +2851,14 @@
         rows = [['Project', 'Phase', 'Start', 'End', 'Progress', 'Status']];
         filterByProject(state.schedule).forEach(s => rows.push([pName(s.projectId), s.phase, s.start, s.end, s.progress, s.status || statusFromProgress(s.progress)]));
       } else if (type === 'vendors') {
-        rows = [['Name', 'Company', 'Category', 'Phone', 'GSTIN', 'Site', 'Balance Due (INR)', 'Location', 'Notes']];
-        state.vendors.forEach(v => rows.push([v.name, v.company, v.category, v.phone, v.gst, v.projectId === 'all' ? 'All Sites' : pName(v.projectId), v.balance || 0, v.location, v.notes]));
+        rows = [['Name', 'Company', 'Category', 'Phone', 'GSTIN', 'Site', 'Opening Due (INR)', 'Total Purchased (INR)', 'Total Paid (INR)', 'Balance Due (INR)', 'Location', 'Notes']];
+        state.vendors.forEach(v => {
+          const l = calcVendorLedger(v);
+          rows.push([v.name, v.company, v.category, v.phone, v.gst, v.projectId === 'all' ? 'All Sites' : pName(v.projectId), l.openingBalance, l.totalPurchases, l.totalPaid, l.netDue, v.location, v.notes]);
+        });
+      } else if (type === 'vendorPayments') {
+        rows = [['Date', 'Vendor', 'Site', 'Amount (INR)', 'Mode', 'Note']];
+        state.vendorPayments.forEach(vp => rows.push([vp.date, vName(vp.vendorId), vp.projectId === 'all' ? 'All Sites' : pName(vp.projectId), vp.amount, vp.mode, vp.note]));
       }
 
       const csv = rows.map(r => r.map(csvEsc).join(',')).join('\n');
@@ -2591,6 +2912,7 @@
           </div>
           <div><label class="field-label">Note / Purpose</label><input name="note" value="${esc(rec.note || '')}" class="${inpCls}" /></div>`;
       } else if (type === 'materials') {
+        const ps = rec.paymentStatus || 'paid';
         titleEl.textContent = 'Edit Material Entry';
         fieldsEl.innerHTML = `
           <div><label class="field-label">Site</label><select name="projectId" class="${inpCls}">${projectOptions(rec.projectId)}</select></div>
@@ -2602,6 +2924,14 @@
           <div class="grid grid-cols-2 gap-2">
             <div><label class="field-label">Rate (₹)</label><input name="rate" type="number" min="0" step="any" required value="${Number(rec.rate || 0)}" class="${inpCls}" /></div>
             <div><label class="field-label">Vendor</label><select name="vendorId" class="${inpCls}">${vendorSelectOptions(rec.vendorId || '', false)}</select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Payment Status</label><select name="paymentStatus" class="${inpCls}">
+              <option value="paid" ${ps === 'paid' ? 'selected' : ''}>Paid Full</option>
+              <option value="credit" ${ps === 'credit' ? 'selected' : ''}>Credit (Unpaid)</option>
+              <option value="partial" ${ps === 'partial' ? 'selected' : ''}>Partial Paid</option>
+            </select></div>
+            <div><label class="field-label">Paid at Purchase (₹)</label><input name="paidAmount" type="number" min="0" step="any" value="${ps === 'partial' ? Number(rec.paidAmount || 0) : ''}" placeholder="If partial" class="${inpCls}" /></div>
           </div>`;
       } else if (type === 'payments') {
         titleEl.textContent = 'Edit Client Payment';
@@ -2634,11 +2964,22 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div><label class="field-label">GSTIN</label><input name="gst" value="${esc(rec.gst || '')}" class="${inpCls} uppercase" /></div>
-            <div><label class="field-label">Balance Due (₹)</label><input name="balance" type="number" step="any" value="${Number(rec.balance || 0)}" class="${inpCls}" /></div>
+            <div><label class="field-label">Opening / Prev. Due (₹)</label><input name="balance" type="number" step="any" value="${Number(rec.balance || 0)}" class="${inpCls}" /></div>
           </div>
           <div><label class="field-label">Assigned Site</label><select name="projectId" class="${inpCls}"><option value="all" ${(!rec.projectId || rec.projectId === 'all') ? 'selected' : ''}>General (All Sites)</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${p.id === rec.projectId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
           <div><label class="field-label">Address / Location</label><input name="location" value="${esc(rec.location || '')}" class="${inpCls}" /></div>
           <div><label class="field-label">Notes</label><input name="notes" value="${esc(rec.notes || '')}" class="${inpCls}" /></div>`;
+      } else if (type === 'vendorPayments') {
+        titleEl.textContent = 'Edit Vendor Payment';
+        fieldsEl.innerHTML = `
+          <div><label class="field-label">Vendor</label><select name="vendorId" class="${inpCls}">${state.vendors.map(v => `<option value="${esc(v.id)}" ${v.id === rec.vendorId ? 'selected' : ''}>${esc(v.company ? v.company + ' (' + v.name + ')' : v.name)}</option>`).join('')}</select></div>
+          <div><label class="field-label">Site</label><select name="projectId" class="${inpCls}"><option value="all" ${(!rec.projectId || rec.projectId === 'all') ? 'selected' : ''}>General (All Sites)</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${p.id === rec.projectId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" step="any" required value="${Number(rec.amount || 0)}" class="${inpCls}" /></div>
+            <div><label class="field-label">Date</label><input name="date" type="date" required value="${esc(rec.date)}" class="${inpCls}" /></div>
+          </div>
+          <div><label class="field-label">Mode</label><select name="mode" class="${inpCls}">${['UPI','NEFT','RTGS','Cash','Cheque'].map(m => `<option ${m === rec.mode ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+          <div><label class="field-label">Bill No. / Note</label><input name="note" value="${esc(rec.note || '')}" class="${inpCls}" /></div>`;
       }
 
       openModal('editRecordModal');
@@ -2670,15 +3011,20 @@
         rec.note = String(f.get('note') || '').trim() || 'Kharchi';
       } else if (type === 'materials') {
         const newQty = Number(f.get('qty') || 0);
+        const newRate = Number(f.get('rate') || 0);
+        const totalCost = Math.max(rec.used || 0, newQty) * newRate;
         const vId = String(f.get('vendorId') || '');
         const vObj = vId ? state.vendors.find(x => x.id === vId) : null;
+        const ps = String(f.get('paymentStatus') || 'paid');
         rec.projectId = f.get('projectId');
         rec.item = String(f.get('item') || '').trim();
         rec.qty = Math.max(rec.used || 0, newQty);
         rec.unit = String(f.get('unit') || '').trim() || 'Units';
-        rec.rate = Number(f.get('rate') || 0);
+        rec.rate = newRate;
         rec.vendorId = vId;
         rec.vendorName = vObj ? (vObj.company ? `${vObj.company} (${vObj.name})` : vObj.name) : '';
+        rec.paymentStatus = ps;
+        rec.paidAmount = ps === 'paid' ? totalCost : ps === 'partial' ? Math.max(0, Math.min(totalCost, Number(f.get('paidAmount') || 0))) : 0;
       } else if (type === 'payments') {
         rec.projectId = f.get('projectId');
         rec.amount = Number(f.get('amount') || 0);
@@ -2701,6 +3047,13 @@
         rec.projectId = String(f.get('projectId') || 'all');
         rec.location = String(f.get('location') || '').trim();
         rec.notes = String(f.get('notes') || '').trim();
+      } else if (type === 'vendorPayments') {
+        rec.vendorId = String(f.get('vendorId') || rec.vendorId);
+        rec.projectId = String(f.get('projectId') || 'all');
+        rec.amount = Number(f.get('amount') || 0);
+        rec.date = f.get('date') || rec.date;
+        rec.mode = f.get('mode') || 'UPI';
+        rec.note = String(f.get('note') || '').trim();
       }
 
       editingCtx = null;
@@ -2784,17 +3137,34 @@
       addSheet('Attendance', pick(state.attendance).map(a => ({
         Date: a.date, Project: pName(a.projectId), Worker: wName(a.workerId), Status: a.status, OT: a.ot || 0
       })));
-      addSheet('Materials', pick(state.materials).map(m => ({
-        Date: m.date, Project: pName(m.projectId), Material: m.item, Vendor: vendorLabel(m), Qty: m.qty, Used: m.used, InStock: +(m.qty - m.used).toFixed(2), Unit: m.unit, Rate: m.rate, TotalCost: m.qty * m.rate
-      })));
+      addSheet('Materials', pick(state.materials).map(m => {
+        const totalCost = Number(m.qty || 0) * Number(m.rate || 0);
+        const due = calcMaterialDue(m);
+        const paidAtPurchase = totalCost - due;
+        return {
+          Date: m.date, Project: pName(m.projectId), Material: m.item, Vendor: vendorLabel(m),
+          Qty: m.qty, Used: m.used, InStock: +(m.qty - m.used).toFixed(2), Unit: m.unit, Rate: m.rate, TotalCost: totalCost,
+          PaymentStatus: m.paymentStatus || 'paid', PaidAtPurchase: paidAtPurchase, CreditDue: due
+        };
+      }));
       addSheet('Payments', pick(state.payments).map(p => ({
         Date: p.date, Project: pName(p.projectId), Amount: p.amount, Mode: p.mode, Note: p.note
       })));
       addSheet('Expenses', pick(state.expenses).map(e => ({
         Date: e.date, Project: pName(e.projectId), Category: e.category, Amount: e.amount, Note: e.note
       })));
-      addSheet('Vendors', (projectId === 'all' ? state.vendors : state.vendors.filter(v => !v.projectId || v.projectId === 'all' || v.projectId === projectId)).map(v => ({
-        Name: v.name, Company: v.company, Category: v.category, Phone: v.phone, GSTIN: v.gst, Site: v.projectId === 'all' ? 'All Sites' : pName(v.projectId), BalanceDue: v.balance || 0, Location: v.location, Notes: v.notes
+      addSheet('Vendors', (projectId === 'all' ? state.vendors : state.vendors.filter(v => !v.projectId || v.projectId === 'all' || v.projectId === projectId)).map(v => {
+        const l = calcVendorLedger(v);
+        return {
+          Name: v.name, Company: v.company, Category: v.category, Phone: v.phone, GSTIN: v.gst,
+          Site: v.projectId === 'all' ? 'All Sites' : pName(v.projectId),
+          OpeningDue: l.openingBalance, TotalPurchased: l.totalPurchases, TotalPaid: l.totalPaid, BalanceDue: l.netDue,
+          Location: v.location, Notes: v.notes
+        };
+      }));
+      addSheet('Vendor Payments', (projectId === 'all' ? state.vendorPayments : state.vendorPayments.filter(vp => vp.projectId === projectId || vp.projectId === 'all')).map(vp => ({
+        Date: vp.date, Vendor: vName(vp.vendorId), Project: vp.projectId === 'all' ? 'All Sites' : pName(vp.projectId),
+        Amount: vp.amount, Mode: vp.mode, Note: vp.note
       })));
 
       const label = projectId === 'all' ? 'all_projects' : pName(projectId).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
@@ -2904,7 +3274,14 @@
             unit: String(pickField(r, 'unit') || 'Units'),
             rate: Number(pickField(r, 'rate', 'price') || 0),
             vendorId: '',
-            vendorName: String(pickField(r, 'vendor', 'supplier', 'vendorname') || '')
+            vendorName: String(pickField(r, 'vendor', 'supplier', 'vendorname') || ''),
+            paymentStatus: (() => {
+              const ps = String(pickField(r, 'paymentstatus', 'status') || '').toLowerCase();
+              if (ps.includes('credit') || ps.includes('unpaid')) return 'credit';
+              if (ps.includes('partial')) return 'partial';
+              return 'paid';
+            })(),
+            paidAmount: Number(pickField(r, 'paidatpurchase', 'paidamount', 'paid') || 0)
           });
           n++;
         });
@@ -2966,13 +3343,40 @@
             phone: String(pickField(r, 'phone', 'mobile', 'contact') || ''),
             gst: String(pickField(r, 'gst', 'gstin') || '').toUpperCase(),
             projectId: forcedProjectId || 'all',
-            balance: Number(pickField(r, 'balancedue', 'balance', 'due') || 0),
+            balance: Number(pickField(r, 'openingdue', 'openingbalance', 'balancedue', 'balance', 'due') || 0),
             location: String(pickField(r, 'location', 'address', 'city') || ''),
             notes: String(pickField(r, 'notes', 'note') || '')
           });
           n++;
         });
         if (n) counts.push(`${n} vendors`);
+      }
+
+      const sVendorPays = findSheet('vendor payments') || findSheet('vendorpayments');
+      if (sVendorPays) {
+        let n = 0;
+        XLSX.utils.sheet_to_json(wb.Sheets[sVendorPays], { defval: '' }).forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          const amount = Number(pickField(r, 'amount', 'payment', 'value') || 0);
+          const vLabel = String(pickField(r, 'vendor', 'supplier', 'name', 'company') || '').trim();
+          if (!amount || !vLabel) return;
+          const match = state.vendors.find(v => {
+            const full = v.company ? `${v.company} (${v.name})` : v.name;
+            return full.toLowerCase() === vLabel.toLowerCase() || v.name.toLowerCase() === vLabel.toLowerCase() || (v.company && v.company.toLowerCase() === vLabel.toLowerCase());
+          });
+          if (!match) return;
+          state.vendorPayments.unshift({
+            id: uid('vp'),
+            date: excelDateToISO(pickField(r, 'date')),
+            vendorId: match.id,
+            projectId: forcedProjectId || match.projectId || 'all',
+            amount,
+            mode: String(pickField(r, 'mode') || 'UPI'),
+            note: String(pickField(r, 'note', 'ref', 'bill') || '')
+          });
+          n++;
+        });
+        if (n) counts.push(`${n} vendor payments`);
       }
 
       // If no named module sheets matched, treat the first sheet as a Schedule sheet
@@ -3097,7 +3501,8 @@
         payments: Array.isArray(remoteData.payments) ? remoteData.payments : fallback.payments,
         expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : fallback.expenses,
         schedule: Array.isArray(remoteData.schedule) ? remoteData.schedule : fallback.schedule,
-        vendors: Array.isArray(remoteData.vendors) ? remoteData.vendors : []
+        vendors: Array.isArray(remoteData.vendors) ? remoteData.vendors : [],
+        vendorPayments: Array.isArray(remoteData.vendorPayments) ? remoteData.vendorPayments : []
       };
       save(true);
       populateProjectSelect();
