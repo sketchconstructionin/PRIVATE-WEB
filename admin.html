@@ -770,6 +770,410 @@
             color: var(--text-secondary);
             font-size: 14px;
         }
+
+        /* =========================================================
+           SKETCH SAAS DASHBOARD SHELL (NAVY + GOLD + LIGHT CANVAS)
+           ========================================================= */
+        :root {
+            --sketch-navy: #0f1d32;
+            --sketch-gold: #ffc13b;
+            --sketch-gold-hover: #f5b324;
+            --sketch-canvas: #f4f6fa;
+        }
+
+        body {
+            background-color: var(--sketch-canvas) !important;
+            color: #0f1d32;
+            margin: 0;
+        }
+
+        .saas-shell {
+            display: flex;
+            min-height: 100vh;
+            background: var(--sketch-canvas);
+        }
+
+        .admin-sidebar {
+            width: 244px;
+            flex-shrink: 0;
+            background: var(--sketch-navy) !important;
+            border: none !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+            border-radius: 0 !important;
+            padding: 16px 12px !important;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 4px 10px 18px;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .sidebar-brand img {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 193, 59, 0.45);
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand-title {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #ffffff;
+        }
+
+        .sidebar-brand-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.2;
+        }
+
+        .nav-group-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: #6b809f;
+            padding: 14px 12px 6px;
+        }
+
+        .sidebar-menu {
+            gap: 3px !important;
+            flex: 1;
+        }
+
+        .menu-item {
+            color: #c8d5e8 !important;
+            border-radius: 10px !important;
+            padding: 10px 12px !important;
+            border-left: none !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            text-decoration: none;
+            transition: background-color 0.15s ease, color 0.15s ease !important;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.07) !important;
+            color: #ffffff !important;
+            padding-left: 12px !important;
+        }
+
+        .menu-item.active {
+            background: var(--sketch-gold) !important;
+            color: var(--sketch-navy) !important;
+            font-weight: 700 !important;
+            padding-left: 12px !important;
+            box-shadow: 0 2px 10px rgba(255, 193, 59, 0.28);
+        }
+
+        .menu-item.active svg {
+            fill: var(--sketch-navy) !important;
+        }
+
+        .sidebar-profile-footer {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .admin-sidebar .user-profile {
+            padding: 8px 10px;
+            margin-bottom: 0;
+            border-bottom: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .admin-sidebar .user-avatar {
+            width: 34px;
+            height: 34px;
+            font-size: 13px;
+            background: var(--sketch-gold);
+            color: var(--sketch-navy);
+            flex-shrink: 0;
+        }
+
+        .admin-sidebar .user-details h4 {
+            color: #f8fafc;
+            font-size: 12.5px;
+            max-width: 145px;
+        }
+
+        .admin-sidebar .user-details span {
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .saas-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .saas-topbar {
+            height: 64px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .saas-search-wrap {
+            position: relative;
+            flex: 1 1 280px;
+            max-width: 440px;
+        }
+
+        .saas-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            fill: #94a3b8;
+            pointer-events: none;
+        }
+
+        .saas-search-input {
+            width: 100%;
+            height: 40px;
+            background: var(--sketch-canvas);
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 0 58px 0 38px;
+            font-size: 13.5px;
+            color: #0f1d32;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .saas-search-input:focus {
+            outline: none;
+            border-color: var(--sketch-gold);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 193, 59, 0.2);
+        }
+
+        .saas-kbd {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            font-weight: 700;
+            color: #64748b;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 2px 6px;
+            pointer-events: none;
+        }
+
+        .saas-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .saas-pill-green {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 10px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .saas-pill-green:hover {
+            background: #d1fae5;
+        }
+
+        .saas-pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .saas-btn-gold {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 10px;
+            background: var(--sketch-gold);
+            color: var(--sketch-navy);
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(15, 29, 50, 0.08);
+        }
+
+        .saas-btn-gold:hover {
+            background: var(--sketch-gold-hover);
+        }
+
+        .saas-dropdown-wrap {
+            position: relative;
+        }
+
+        .saas-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            width: 210px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 16px 36px rgba(15, 29, 50, 0.14);
+            padding: 6px;
+            z-index: 60;
+        }
+
+        .saas-dropdown-menu.open {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .saas-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 9px;
+            border: none;
+            background: transparent;
+            color: #1e293b;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            text-align: left;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .saas-dropdown-item:hover {
+            background: #f1f5f9;
+        }
+
+        .saas-content-wrap {
+            padding: 24px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .admin-content {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 1px 2px rgba(15, 29, 50, 0.04) !important;
+        }
+
+        .content-header h2 {
+            color: var(--sketch-navy);
+            font-weight: 800;
+            text-transform: none !important;
+            letter-spacing: -0.015em;
+        }
+
+        .saas-mobile-menu-btn {
+            display: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: var(--sketch-navy);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .saas-mobile-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 29, 50, 0.55);
+            z-index: 49;
+        }
+
+        @media (max-width: 992px) {
+            .admin-sidebar {
+                position: fixed;
+                left: -260px;
+                top: 0;
+                z-index: 50;
+                transition: left 0.22s ease;
+                height: 100vh;
+            }
+            .admin-sidebar.open {
+                left: 0;
+            }
+            .saas-mobile-backdrop.open {
+                display: block;
+            }
+            .saas-mobile-menu-btn {
+                display: inline-flex;
+            }
+            .saas-topbar {
+                padding: 0 14px;
+            }
+            .saas-kbd {
+                display: none;
+            }
+            .saas-search-input {
+                padding-right: 12px;
+            }
+            .saas-content-wrap {
+                padding: 16px 12px;
+            }
+            .saas-hide-sm {
+                display: none;
+            }
+        }
     </style>
     <!-- Favicon -->
     <link rel="icon" type="image/webp" href="assets/logo.webp?v=5">
@@ -786,72 +1190,120 @@
         Authenticating Admin...
     </div>
 
-    <!-- Header -->
-    <header class="main-header">
-        <div class="container header-container">
-            <a href="index.html" class="logo">
-                <div class="logo-symbol small-logo">
-                    <img src="assets/logo.webp?v=5" alt="Sketch Construction Logo" class="logo-img" width="1024" height="1024">
-                </div>
-                <div class="logo-text">
-                    <span class="logo-title">SKETCH</span>
-                    <span class="logo-subtitle">CONSTRUCTION</span>
+    <!-- Unified Sketch SaaS Shell -->
+    <div class="saas-shell">
+        <div id="saasBackdrop" class="saas-mobile-backdrop" onclick="toggleAdminDrawer(false)"></div>
+
+        <!-- Navy Sidebar -->
+        <aside id="adminSidebar" class="admin-sidebar">
+            <a href="index.html" class="sidebar-brand">
+                <img src="assets/logo.webp?v=5" alt="Sketch Construction Logo" width="38" height="38">
+                <div>
+                    <div class="sidebar-brand-title">Sketch</div>
+                    <div class="sidebar-brand-sub">Construction</div>
                 </div>
             </a>
-            <nav class="nav-menu" id="navMenu">
-                <a href="index.html" class="nav-link">Home</a>
-                <a href="blog.html" class="nav-link">Blog</a>
-                <button id="logoutBtnTop" class="btn btn-outline" style="padding: 6px 14px; font-size: 11px;">Logout</button>
-            </nav>
-        </div>
-    </header>
 
-    <!-- Admin Section -->
-    <main class="admin-wrapper">
-        <div class="container">
-            <div class="dashboard-container">
-                <!-- Sidebar -->
-                <aside class="admin-sidebar">
-                    <div class="user-profile">
-                        <div class="user-avatar" id="avatarName">A</div>
-                        <div class="user-details">
-                            <h4 id="userEmail">Admin Email</h4>
-                            <span>System Administrator</span>
+            <div class="sidebar-menu">
+                <div class="nav-group-label" style="padding-top: 2px;">Workspace</div>
+                <div class="menu-item" id="menuTools" onclick="switchTab('tools')">
+                    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+                    Owner Tools Hub
+                </div>
+                <div class="menu-item" id="menuAnalytics" onclick="switchTab('analytics')">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                    Analytics &amp; Search
+                </div>
+
+                <div class="nav-group-label">Content &amp; Photos</div>
+                <div class="menu-item active" id="menuBlogs" onclick="switchTab('blogs')">
+                    <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                    Manage Blogs
+                </div>
+                <div class="menu-item" id="menuNewPost" onclick="switchTab('editor')">
+                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    Write New Post
+                </div>
+                <div class="menu-item" id="menuOngoingProjects" onclick="switchTab('ongoingProjects')">
+                    <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                    Ongoing Site Photos
+                </div>
+                <div class="menu-item" id="menuUploadPhoto" onclick="switchTab('uploadPhoto')">
+                    <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+                    Upload Site Photos
+                </div>
+
+                <div class="nav-group-label">Apps &amp; Site</div>
+                <a href="erp.html" target="_blank" rel="noopener noreferrer" class="menu-item">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    Sketch Books ERP
+                </a>
+                <a href="quotation.html" target="_blank" rel="noopener noreferrer" class="menu-item">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    Quotation Generator
+                </a>
+                <a href="site-photos-admin.html" target="_blank" rel="noopener noreferrer" class="menu-item">
+                    <svg viewBox="0 0 24 24"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+                    Private Galleries
+                </a>
+            </div>
+
+            <div class="sidebar-profile-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="avatarName">A</div>
+                    <div class="user-details">
+                        <h4 id="userEmail">Admin Email</h4>
+                        <span>Owner Admin</span>
+                    </div>
+                </div>
+                <div class="menu-item" id="logoutBtn" style="color: #fca5a5 !important; padding: 8px 12px !important;">
+                    <svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0119 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-1.91.76-3.64 2-4.91L5.59 5.67A8.87 8.87 0 003 12c0 4.97 4.02 9 9 9 4.97 0 9-4.03 9-9 0-2.74-1.22-5.19-3.17-6.83z"/></svg>
+                    Log Out
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="saas-main">
+            <!-- Top White Command Bar -->
+            <header class="saas-topbar">
+                <button type="button" class="saas-mobile-menu-btn" onclick="toggleAdminDrawer()" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+                </button>
+
+                <div class="saas-search-wrap">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <input type="search" id="adminGlobalSearch" class="saas-search-input" placeholder="Search tools, blogs, sites..." oninput="handleAdminGlobalSearch(this.value)" aria-label="Global search">
+                    <span class="saas-kbd">Ctrl K</span>
+                </div>
+
+                <div class="saas-topbar-actions">
+                    <a href="erp.html" target="_blank" rel="noopener noreferrer" class="saas-pill-green saas-hide-sm">
+                        <span class="saas-pill-dot"></span>
+                        ERP Books
+                    </a>
+
+                    <div class="saas-dropdown-wrap" id="adminNewEntryWrap">
+                        <button type="button" class="saas-btn-gold" onclick="toggleAdminNewMenu(event)">
+                            + <span class="saas-hide-sm">New entry</span>
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                        </button>
+                        <div class="saas-dropdown-menu" id="adminNewEntryMenu">
+                            <button type="button" class="saas-dropdown-item" onclick="closeAdminNewMenu();switchTab('editor')">Write Blog Post</button>
+                            <button type="button" class="saas-dropdown-item" onclick="closeAdminNewMenu();switchTab('uploadPhoto')">Upload Site Photos</button>
+                            <button type="button" class="saas-dropdown-item" onclick="closeAdminNewMenu();switchTab('ongoingProjects')">Manage Project Sites</button>
+                            <a href="erp.html" target="_blank" rel="noopener noreferrer" class="saas-dropdown-item" onclick="closeAdminNewMenu()">Open Books ERP &rarr;</a>
+                            <a href="quotation.html" target="_blank" rel="noopener noreferrer" class="saas-dropdown-item" onclick="closeAdminNewMenu()">New Quotation &rarr;</a>
+                            <a href="site-photos-admin.html" target="_blank" rel="noopener noreferrer" class="saas-dropdown-item" onclick="closeAdminNewMenu()">Private Photo Share &rarr;</a>
                         </div>
                     </div>
 
-                    <div class="sidebar-menu">
-                        <div class="menu-item" id="menuTools" onclick="switchTab('tools')">
-                            <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
-                            Owner Tools Hub
-                        </div>
-                        <div class="menu-item active" id="menuBlogs" onclick="switchTab('blogs')">
-                            <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0-2-.9-2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
-                            Manage Blogs
-                        </div>
-                        <div class="menu-item" id="menuNewPost" onclick="switchTab('editor')">
-                            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            Write New Post
-                        </div>
-                        <div class="menu-item" id="menuOngoingProjects" onclick="switchTab('ongoingProjects')">
-                            <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-                            Ongoing Site Photos
-                        </div>
-                        <div class="menu-item" id="menuUploadPhoto" onclick="switchTab('uploadPhoto')">
-                            <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
-                            Upload Site Photos
-                        </div>
-                        <div class="menu-item" id="menuAnalytics" onclick="switchTab('analytics')">
-                            <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0-2-.9-2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
-                            Analytics & Search
-                        </div>
-                        <div class="menu-item" id="logoutBtn" style="color: #EF4444; margin-top: 40px;">
-                            <svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0119 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-1.91.76-3.64 2-4.91L5.59 5.67A8.87 8.87 0 003 12c0 4.97 4.02 9 9 9 4.97 0 9-4.03 9-9 0-2.74-1.22-5.19-3.17-6.83z"/></svg>
-                            Log Out
-                        </div>
-                    </div>
-                </aside>
+                    <button id="logoutBtnTop" class="btn btn-outline saas-hide-sm" style="height: 36px; padding: 0 12px; font-size: 11px; border-radius: 10px;">Logout</button>
+                </div>
+            </header>
 
+            <!-- Content Canvas -->
+            <main class="saas-content-wrap">
                 <!-- Dynamic Content Panel -->
                 <section class="admin-content">
                     <div class="alert alert-danger" id="errorAlert"></div>
@@ -1538,9 +1990,9 @@
                         </div>
                     </div>
                 </section>
-            </div>
+            </main>
         </div>
-    </main>
+    </div>
 
     <!-- JS Auth Guard & CRUD Panel -->
     <script type="module">
@@ -1681,9 +2133,53 @@
             if (emptyEl) emptyEl.style.display = visibleTotal === 0 ? 'block' : 'none';
         };
 
+        // Mobile drawer & header dropdown helpers
+        window.toggleAdminDrawer = function(force) {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('saasBackdrop');
+            if (!sidebar || !backdrop) return;
+            const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', open);
+            backdrop.classList.toggle('open', open);
+        };
+
+        window.closeAdminNewMenu = function() {
+            const menu = document.getElementById('adminNewEntryMenu');
+            if (menu) menu.classList.remove('open');
+        };
+
+        window.toggleAdminNewMenu = function(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('adminNewEntryMenu');
+            if (menu) menu.classList.toggle('open');
+        };
+
+        window.handleAdminGlobalSearch = function(rawQuery) {
+            if (activeTab !== 'tools') switchTab('tools');
+            const hubSearch = document.getElementById('toolsHubSearch');
+            if (hubSearch && hubSearch.value !== rawQuery) hubSearch.value = rawQuery;
+            window.filterToolsHub(rawQuery);
+        };
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#adminNewEntryWrap')) window.closeAdminNewMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                const el = document.getElementById('adminGlobalSearch');
+                if (el) { el.focus(); el.select(); }
+            } else if (e.key === 'Escape') {
+                window.closeAdminNewMenu();
+                window.toggleAdminDrawer(false);
+            }
+        });
+
         // Tab Switching Logic (hoisted so initAdminPage can call it before assignment)
         function switchTab(tab) {
             activeTab = tab;
+            window.toggleAdminDrawer?.(false);
             
             const viewTools = document.getElementById('viewTools');
             const viewBlogs = document.getElementById('viewBlogs');
