@@ -10,6 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="/assets/favicon-32.png" type="image/png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -20,6 +21,10 @@
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
     .field-label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; min-height: 42px; }
+      button { min-height: 38px; }
+    }
     @media print {
       aside, header, nav, .no-print, #toastContainer { display: none !important; }
       body, main { background: #fff !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
@@ -214,6 +219,20 @@
         <div><label class="field-label" for="issueDate">Date</label><input id="issueDate" type="date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
         <div><label class="field-label" for="issueNote">Used For / Purpose</label><input id="issueNote" placeholder="e.g., Ground floor column casting" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
         <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2.5 rounded-lg text-sm transition">Issue Stock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reusable Edit Record Modal -->
+  <div id="editRecordModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('editRecordModal')">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 id="editRecordTitle" class="font-bold text-slate-900">Edit Record</h3>
+        <button onclick="closeModal('editRecordModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="editRecordForm" onsubmit="saveEditedRecord(event)" class="space-y-3">
+        <div id="editRecordFields" class="space-y-3"></div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">Save Changes</button>
       </form>
     </div>
   </div>
@@ -705,12 +724,27 @@
     function renderSchedule(el) {
       const items = filterByProject(state.schedule);
       el.innerHTML = `
+        <div class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <div class="font-bold text-sm text-slate-900">Upload Project Schedule</div>
+            <div class="text-xs text-slate-500">Import CSV (Excel) or JSON schedule phases in one tap</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload CSV / JSON
+              <input type="file" accept=".csv,.json,text/csv,application/json" onchange="uploadScheduleFile(event)" class="hidden" />
+            </label>
+            <button onclick="downloadScheduleTemplate()" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg">Template CSV</button>
+            <button onclick="exportCSV('schedule')" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg">Export CSV</button>
+          </div>
+        </div>
+
         <form onsubmit="addSchedule(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3">
           <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">${projectOptions()}</select></div>
           <div class="sm:col-span-2"><label class="field-label">Stage / Phase Name</label><input name="phase" required placeholder="e.g., First Floor Slab Casting" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div><label class="field-label">Start Date</label><input name="start" type="date" required value="${today()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div><label class="field-label">End Date</label><input name="end" type="date" required value="${today()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
-          <button type="submit" class="sm:col-span-5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2 rounded-lg text-sm transition">+ Add Milestone / Phase</button>
+          <button type="submit" class="sm:col-span-5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2.5 rounded-lg text-sm transition">+ Add Milestone / Phase</button>
         </form>
         <div class="space-y-3">
           ${items.map(s => `
@@ -724,13 +758,14 @@
               </div>
               <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full transition-all ${s.progress === 100 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${s.progress}%"></div></div>
               <div class="no-print flex flex-wrap items-center gap-2 pt-1">
-                <button onclick="bumpSchedule('${esc(s.id)}', -10)" class="text-xs px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-medium">-10%</button>
-                <button onclick="bumpSchedule('${esc(s.id)}', 10)" class="text-xs px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-medium">+10%</button>
-                <button onclick="bumpSchedule('${esc(s.id)}', 25)" class="text-xs px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-medium">+25%</button>
-                <button onclick="bumpSchedule('${esc(s.id)}', 100, true)" class="text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium">Mark Done</button>
-                <button onclick="delWithConfirm('schedule','${esc(s.id)}','Delete phase?','Remove ${esc(s.phase)} from schedule?')" class="text-xs px-2.5 py-1 rounded text-rose-600 hover:bg-rose-50 ml-auto font-medium">Delete</button>
+                <button onclick="bumpSchedule('${esc(s.id)}', -10)" class="text-xs px-2.5 py-1.5 rounded bg-slate-100 hover:bg-slate-200 font-medium">-10%</button>
+                <button onclick="bumpSchedule('${esc(s.id)}', 10)" class="text-xs px-2.5 py-1.5 rounded bg-slate-100 hover:bg-slate-200 font-medium">+10%</button>
+                <button onclick="bumpSchedule('${esc(s.id)}', 25)" class="text-xs px-2.5 py-1.5 rounded bg-slate-100 hover:bg-slate-200 font-medium">+25%</button>
+                <button onclick="bumpSchedule('${esc(s.id)}', 100, true)" class="text-xs px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium">Mark Done</button>
+                <button onclick="openEditRecord('schedule','${esc(s.id)}')" class="text-xs px-2.5 py-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 ml-auto font-medium">Edit</button>
+                <button onclick="delWithConfirm('schedule','${esc(s.id)}','Delete phase?','Remove ${esc(s.phase)} from schedule?')" class="text-xs px-2.5 py-1.5 rounded text-rose-600 hover:bg-rose-50 font-medium">Delete</button>
               </div>
-            </div>`).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No schedule phases yet for this site.</div>'}
+            </div>`).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No schedule phases yet. Add one above or upload a CSV / JSON schedule.</div>'}
         </div>`;
     }
 
@@ -905,7 +940,7 @@
           <div><label class="field-label">Worker</label><select name="workerId" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">${workers.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}</select></div>
           <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="500" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div><label class="field-label">Date</label><input name="date" type="date" value="${today()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
-          <div><label class="field-label">Note / Purpose</label><input name="note" placeholder="Advance / Tea / Weekly" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Note / Purpose</label><input name="note" placeholder="Advance / Note" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
           <div class="col-span-2 sm:col-span-1 flex items-end"><button type="submit" ${workers.length ? '' : 'disabled'} class="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-semibold text-sm rounded-lg py-2">+ Give Kharchi</button></div>
         </form>
 
@@ -943,12 +978,15 @@
           ${renderFilterBar('Search worker or note...')}
           <div class="divide-y divide-slate-100">
             ${history.map(k => `
-              <div class="py-2.5 flex items-center justify-between gap-2 text-sm">
+              <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div>
                   <div class="font-semibold text-slate-800">${esc(wName(k.workerId))} — <span class="text-amber-700">${inr(k.amount)}</span></div>
                   <div class="text-xs text-slate-500">${esc(k.date)} • ${esc(pName(k.projectId))} • ${esc(k.note)}</div>
                 </div>
-                <button onclick="delWithConfirm('kharchi','${esc(k.id)}','Delete kharchi entry?','Remove ${inr(k.amount)} paid to ${esc(wName(k.workerId))}?')" class="no-print text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-medium">Delete</button>
+                <div class="no-print flex items-center gap-1">
+                  <button onclick="openEditRecord('kharchi','${esc(k.id)}')" class="text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-medium">Edit</button>
+                  <button onclick="delWithConfirm('kharchi','${esc(k.id)}','Delete kharchi entry?','Remove ${inr(k.amount)} paid to ${esc(wName(k.workerId))}?')" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded font-medium">Delete</button>
+                </div>
               </div>`).join('') || '<p class="text-xs text-slate-500 py-3">No matching kharchi entries.</p>'}
           </div>
         </div>`;
@@ -994,7 +1032,7 @@
           <button onclick="exportCSV('materials')" class="no-print text-xs px-3 py-2 border border-slate-300 bg-white rounded-lg font-semibold text-slate-700 hover:bg-slate-50">Export CSV</button>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <div class="hidden sm:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-xs text-slate-600 uppercase">
               <tr><th class="p-3">Material</th><th class="p-3">Site</th><th class="p-3">In Stock</th><th class="p-3">Total Cost</th><th class="p-3 no-print">Action</th></tr>
@@ -1010,12 +1048,42 @@
                   <td class="p-3 font-medium">${inr(m.qty * m.rate)}</td>
                   <td class="p-3 no-print whitespace-nowrap space-x-1">
                     <button onclick="openIssueModal('${esc(m.id)}')" class="text-xs px-2.5 py-1 bg-amber-100 text-amber-900 rounded hover:bg-amber-200 font-semibold">Issue</button>
+                    <button onclick="openEditRecord('materials','${esc(m.id)}')" class="text-xs px-2 py-1 bg-slate-100 text-slate-700 rounded hover:bg-slate-200 font-medium">Edit</button>
                     <button onclick="delWithConfirm('materials','${esc(m.id)}','Delete material?','Remove ${esc(m.item)} from stock?')" class="text-xs px-2 py-1 text-rose-600 hover:bg-rose-50 rounded">Delete</button>
                   </td>
                 </tr>`;
               }).join('') || '<tr><td colspan="5" class="p-6 text-center text-sm text-slate-500">No material entries found.</td></tr>'}
             </tbody>
           </table>
+        </div>
+
+        <div class="sm:hidden space-y-2.5">
+          ${items.map(m => {
+            const rem = +(m.qty - m.used).toFixed(2);
+            const low = m.qty > 0 && (rem / m.qty) <= 0.2;
+            return `
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="font-bold text-slate-900">${esc(m.item)}</div>
+                    <div class="text-xs text-slate-500">${esc(pName(m.projectId))} • ${inr(m.rate)}/${esc(m.unit)}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-bold ${low ? 'text-rose-600' : 'text-amber-700'}">${rem} ${esc(m.unit)}</div>
+                    ${low ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">LOW STOCK</span>' : ''}
+                  </div>
+                </div>
+                <div class="flex justify-between text-xs bg-slate-50 p-2 rounded-lg text-slate-600">
+                  <span>Bought: <b>${m.qty}</b> • Used: <b>${+m.used.toFixed(2)}</b></span>
+                  <span>Cost: <b>${inr(m.qty * m.rate)}</b></span>
+                </div>
+                <div class="no-print flex gap-2 pt-1">
+                  <button onclick="openIssueModal('${esc(m.id)}')" class="flex-1 text-xs py-2 bg-amber-100 text-amber-900 rounded-lg font-semibold">Issue</button>
+                  <button onclick="openEditRecord('materials','${esc(m.id)}')" class="flex-1 text-xs py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold">Edit</button>
+                  <button onclick="delWithConfirm('materials','${esc(m.id)}','Delete material?','Remove ${esc(m.item)} from stock?')" class="px-3 text-xs py-2 text-rose-600 bg-rose-50 rounded-lg font-semibold">Delete</button>
+                </div>
+              </div>`;
+          }).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No material entries found.</div>'}
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
@@ -1131,9 +1199,10 @@
                 <div class="font-bold text-emerald-700 text-base">${inr(p.amount)}</div>
                 <div class="text-xs text-slate-500">${esc(pName(p.projectId))} • ${esc(p.date)} • ${esc(p.mode)} • ${esc(p.note || 'Payment')}</div>
               </div>
-              <div class="no-print flex items-center gap-2">
-                <a href="https://wa.me/?text=${payWA(p)}" target="_blank" rel="noopener" class="text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">WhatsApp Receipt</a>
-                <button onclick="delWithConfirm('payments','${esc(p.id)}','Delete payment?','Remove ${inr(p.amount)} payment record?')" class="text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded">Delete</button>
+              <div class="no-print flex flex-wrap items-center gap-2">
+                <a href="https://wa.me/?text=${payWA(p)}" target="_blank" rel="noopener" class="text-xs px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">WhatsApp Receipt</a>
+                <button onclick="openEditRecord('payments','${esc(p.id)}')" class="text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 px-2.5 py-1.5 rounded font-medium">Edit</button>
+                <button onclick="delWithConfirm('payments','${esc(p.id)}','Delete payment?','Remove ${inr(p.amount)} payment record?')" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded">Delete</button>
               </div>
             </div>`).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No payments recorded yet.</div>'}
         </div>`;
@@ -1178,12 +1247,15 @@
         </div>
         <div class="space-y-2">
           ${items.map(e => `
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center gap-2">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-2">
               <div>
                 <div class="font-bold text-rose-700 text-base">${inr(e.amount)}</div>
                 <div class="text-xs text-slate-500">${esc(pName(e.projectId))} • ${esc(e.date)} • ${esc(e.category)} — ${esc(e.note)}</div>
               </div>
-              <button onclick="delWithConfirm('expenses','${esc(e.id)}','Delete expense?','Remove ${inr(e.amount)} (${esc(e.category)})?')" class="no-print text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded">Delete</button>
+              <div class="no-print flex items-center gap-1">
+                <button onclick="openEditRecord('expenses','${esc(e.id)}')" class="text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 px-2.5 py-1.5 rounded font-medium">Edit</button>
+                <button onclick="delWithConfirm('expenses','${esc(e.id)}','Delete expense?','Remove ${inr(e.amount)} (${esc(e.category)})?')" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded">Delete</button>
+              </div>
             </div>`).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No site expenses recorded yet.</div>'}
         </div>`;
     }
@@ -1320,6 +1392,9 @@
       } else if (type === 'expenses') {
         rows = [['Date', 'Site', 'Category', 'Amount (INR)', 'Note']];
         filterByProject(state.expenses).forEach(e => rows.push([e.date, pName(e.projectId), e.category, e.amount, e.note]));
+      } else if (type === 'schedule') {
+        rows = [['Project', 'Phase', 'Start', 'End', 'Progress', 'Status']];
+        filterByProject(state.schedule).forEach(s => rows.push([pName(s.projectId), s.phase, s.start, s.end, s.progress, s.status || statusFromProgress(s.progress)]));
       }
 
       const csv = rows.map(r => r.map(csvEsc).join(',')).join('\n');
@@ -1331,6 +1406,252 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast(`${type.toUpperCase()} CSV exported`);
+    }
+
+    function toggleGatePw(btn) {
+      const inp = document.getElementById('gatePassword');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    let editingCtx = null;
+
+    function openEditRecord(type, id) {
+      const list = state[type];
+      if (!Array.isArray(list)) return;
+      const rec = list.find(x => x.id === id);
+      if (!rec) return;
+      editingCtx = { type, id };
+      const titleEl = document.getElementById('editRecordTitle');
+      const fieldsEl = document.getElementById('editRecordFields');
+      const inpCls = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none';
+
+      if (type === 'schedule') {
+        titleEl.textContent = 'Edit Schedule Phase';
+        fieldsEl.innerHTML = `
+          <div><label class="field-label">Site</label><select name="projectId" class="${inpCls}">${projectOptions(rec.projectId)}</select></div>
+          <div><label class="field-label">Phase / Stage Name</label><input name="phase" required value="${esc(rec.phase)}" class="${inpCls}" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Start Date</label><input name="start" type="date" required value="${esc(rec.start)}" class="${inpCls}" /></div>
+            <div><label class="field-label">End Date</label><input name="end" type="date" required value="${esc(rec.end)}" class="${inpCls}" /></div>
+          </div>
+          <div><label class="field-label">Progress (%)</label><input name="progress" type="number" min="0" max="100" required value="${Number(rec.progress || 0)}" class="${inpCls}" /></div>`;
+      } else if (type === 'kharchi') {
+        titleEl.textContent = 'Edit Kharchi Entry';
+        fieldsEl.innerHTML = `
+          <div><label class="field-label">Worker</label><select name="workerId" class="${inpCls}">${state.workers.map(w => `<option value="${esc(w.id)}" ${w.id === rec.workerId ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required value="${Number(rec.amount || 0)}" class="${inpCls}" /></div>
+            <div><label class="field-label">Date</label><input name="date" type="date" required value="${esc(rec.date)}" class="${inpCls}" /></div>
+          </div>
+          <div><label class="field-label">Note / Purpose</label><input name="note" value="${esc(rec.note || '')}" class="${inpCls}" /></div>`;
+      } else if (type === 'materials') {
+        titleEl.textContent = 'Edit Material Entry';
+        fieldsEl.innerHTML = `
+          <div><label class="field-label">Site</label><select name="projectId" class="${inpCls}">${projectOptions(rec.projectId)}</select></div>
+          <div><label class="field-label">Material Name</label><input name="item" required value="${esc(rec.item)}" class="${inpCls}" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Qty Bought</label><input name="qty" type="number" min="0.01" step="any" required value="${Number(rec.qty || 0)}" class="${inpCls}" /></div>
+            <div><label class="field-label">Unit</label><input name="unit" value="${esc(rec.unit || 'Units')}" class="${inpCls}" /></div>
+          </div>
+          <div><label class="field-label">Rate (₹)</label><input name="rate" type="number" min="0" step="any" required value="${Number(rec.rate || 0)}" class="${inpCls}" /></div>`;
+      } else if (type === 'payments') {
+        titleEl.textContent = 'Edit Client Payment';
+        fieldsEl.innerHTML = `
+          <div><label class="field-label">Site</label><select name="projectId" class="${inpCls}">${projectOptions(rec.projectId)}</select></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required value="${Number(rec.amount || 0)}" class="${inpCls}" /></div>
+            <div><label class="field-label">Date</label><input name="date" type="date" required value="${esc(rec.date)}" class="${inpCls}" /></div>
+          </div>
+          <div><label class="field-label">Mode</label><select name="mode" class="${inpCls}">${['UPI','NEFT','RTGS','Cash','Cheque'].map(m => `<option ${m === rec.mode ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+          <div><label class="field-label">Stage / Note</label><input name="note" value="${esc(rec.note || '')}" class="${inpCls}" /></div>`;
+      } else if (type === 'expenses') {
+        titleEl.textContent = 'Edit Site Expense';
+        fieldsEl.innerHTML = `
+          <div><label class="field-label">Site</label><select name="projectId" class="${inpCls}">${projectOptions(rec.projectId)}</select></div>
+          <div><label class="field-label">Category</label><input name="category" value="${esc(rec.category || 'Misc')}" class="${inpCls}" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required value="${Number(rec.amount || 0)}" class="${inpCls}" /></div>
+            <div><label class="field-label">Date</label><input name="date" type="date" required value="${esc(rec.date)}" class="${inpCls}" /></div>
+          </div>
+          <div><label class="field-label">Description</label><input name="note" value="${esc(rec.note || '')}" class="${inpCls}" /></div>`;
+      }
+
+      openModal('editRecordModal');
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    function saveEditedRecord(e) {
+      e.preventDefault();
+      if (!editingCtx) return;
+      const { type, id } = editingCtx;
+      const rec = (state[type] || []).find(x => x.id === id);
+      if (!rec) return;
+      const f = new FormData(e.target);
+
+      if (type === 'schedule') {
+        const prog = Math.max(0, Math.min(100, Number(f.get('progress') || 0)));
+        rec.projectId = f.get('projectId');
+        rec.phase = String(f.get('phase') || '').trim();
+        rec.start = f.get('start');
+        rec.end = f.get('end');
+        rec.progress = prog;
+        rec.status = statusFromProgress(prog);
+      } else if (type === 'kharchi') {
+        const w = state.workers.find(x => x.id === f.get('workerId'));
+        rec.workerId = f.get('workerId');
+        if (w) rec.projectId = w.projectId;
+        rec.amount = Number(f.get('amount') || 0);
+        rec.date = f.get('date') || rec.date;
+        rec.note = String(f.get('note') || '').trim() || 'Kharchi';
+      } else if (type === 'materials') {
+        const newQty = Number(f.get('qty') || 0);
+        rec.projectId = f.get('projectId');
+        rec.item = String(f.get('item') || '').trim();
+        rec.qty = Math.max(rec.used || 0, newQty);
+        rec.unit = String(f.get('unit') || '').trim() || 'Units';
+        rec.rate = Number(f.get('rate') || 0);
+      } else if (type === 'payments') {
+        rec.projectId = f.get('projectId');
+        rec.amount = Number(f.get('amount') || 0);
+        rec.date = f.get('date') || rec.date;
+        rec.mode = f.get('mode') || 'UPI';
+        rec.note = String(f.get('note') || '').trim();
+      } else if (type === 'expenses') {
+        rec.projectId = f.get('projectId');
+        rec.category = String(f.get('category') || '').trim() || 'Misc';
+        rec.amount = Number(f.get('amount') || 0);
+        rec.date = f.get('date') || rec.date;
+        rec.note = String(f.get('note') || '').trim();
+      }
+
+      editingCtx = null;
+      closeModal('editRecordModal');
+      save(); render();
+      toast('Changes saved & synced');
+    }
+
+    function downloadScheduleTemplate() {
+      const sampleSite = state.projects[0]?.name || 'My Site';
+      const d = today();
+      const csv = [
+        'Project,Phase,Start,End,Progress,Status',
+        `"${sampleSite.replace(/"/g,'""')}","Excavation & PCC","${d}","${d}",0,Planned`,
+        `"${sampleSite.replace(/"/g,'""')}","Plinth Beam & Filling","${d}","${d}",0,Planned`,
+        `"${sampleSite.replace(/"/g,'""')}","GF Columns & Slab","${d}","${d}",0,Planned`
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sketch_schedule_template.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Template CSV downloaded');
+    }
+
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = !inQ;
+        else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function uploadScheduleFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '').trim();
+          let incoming = [];
+
+          if (file.name.toLowerCase().endsWith('.json') || text.startsWith('[') || text.startsWith('{')) {
+            const parsed = JSON.parse(text);
+            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.schedule) ? parsed.schedule : []);
+            incoming = arr.map(r => ({
+              project: r.project || r.site || '',
+              phase: r.phase || r.stage || r.task || r.name || '',
+              start: r.start || r.start_date || today(),
+              end: r.end || r.end_date || today(),
+              progress: Number(r.progress || 0),
+              status: r.status || ''
+            }));
+          } else {
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) return toast('CSV needs a header row and at least 1 phase row', 'error');
+            const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+            const col = (...names) => headers.findIndex(h => names.includes(h));
+            const iProj = col('project', 'site', 'projectname');
+            const iPhase = col('phase', 'stage', 'task', 'name', 'milestone');
+            const iStart = col('start', 'startdate', 'from');
+            const iEnd = col('end', 'enddate', 'to');
+            const iProg = col('progress', 'percent', 'pct', 'completion');
+            if (iPhase === -1) return toast('CSV must include a "Phase" (or "Stage"/"Task") column', 'error');
+            incoming = lines.slice(1).map(l => {
+              const cells = parseCSVLine(l);
+              return {
+                project: iProj >= 0 ? cells[iProj] : '',
+                phase: cells[iPhase] || '',
+                start: (iStart >= 0 && cells[iStart]) ? cells[iStart] : today(),
+                end: (iEnd >= 0 && cells[iEnd]) ? cells[iEnd] : today(),
+                progress: iProg >= 0 ? Number(cells[iProg] || 0) : 0
+              };
+            });
+          }
+
+          let added = 0;
+          incoming.forEach(item => {
+            const phase = String(item.phase || '').trim();
+            if (!phase) return;
+            let projId = state.selectedProject !== 'all' ? state.selectedProject : (state.projects[0]?.id || '');
+            if (item.project) {
+              const match = state.projects.find(p => p.name.toLowerCase() === item.project.toLowerCase());
+              if (match) projId = match.id;
+              else {
+                const newP = { id: uid('p'), name: item.project, client: 'Imported', location: '', budget: 0 };
+                state.projects.push(newP);
+                projId = newP.id;
+              }
+            }
+            if (!projId) {
+              const defaultP = { id: uid('p'), name: 'General Site', client: 'Owner', location: '', budget: 0 };
+              state.projects.push(defaultP);
+              projId = defaultP.id;
+            }
+            const prog = Math.max(0, Math.min(100, isNaN(item.progress) ? 0 : item.progress));
+            state.schedule.unshift({
+              id: uid('s'),
+              projectId: projId,
+              phase,
+              start: item.start || today(),
+              end: item.end || today(),
+              progress: prog,
+              status: item.status || statusFromProgress(prog)
+            });
+            added++;
+          });
+
+          if (!added) return toast('No valid schedule phases found in file', 'error');
+          save();
+          populateProjectSelect();
+          render();
+          toast(`Uploaded ${added} schedule phase${added === 1 ? '' : 's'}`);
+        } catch (err) {
+          toast('Could not read schedule file: ' + (err.message || 'Invalid format'), 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     function openCloudModal() {
