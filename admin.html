@@ -523,6 +523,253 @@
             flex-wrap: wrap;
             gap: 12px;
         }
+
+        /* =========================================================
+           OWNER TOOLS HUB STYLES
+           ========================================================= */
+        .hub-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .hub-search-wrap {
+            position: relative;
+            flex: 1 1 240px;
+            max-width: 340px;
+        }
+
+        .hub-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            fill: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .hub-search-input {
+            width: 100%;
+            background-color: rgba(15, 23, 42, 0.025);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            padding: 9px 12px 9px 36px;
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: var(--transition-fast);
+        }
+
+        .hub-search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: rgba(255, 184, 0, 0.04);
+        }
+
+        .hub-quick-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .hub-quick-btn {
+            background: rgba(15, 23, 42, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-family: var(--font-technical);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .hub-quick-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(255, 184, 0, 0.1);
+        }
+
+        .hub-section {
+            margin-bottom: 28px;
+        }
+
+        .hub-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .hub-section-title {
+            font-family: var(--font-technical);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hub-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .tools-hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .admin-content {
+                padding: 20px 16px;
+            }
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .tools-hub-grid {
+                grid-template-columns: 1fr;
+            }
+            .hub-search-wrap {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+
+        .tool-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px;
+            border-radius: var(--border-radius-md);
+            background: rgba(15, 23, 42, 0.015);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 184, 0, 0.65);
+            background: rgba(255, 184, 0, 0.04);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        .tool-card:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .tool-card-featured {
+            background: linear-gradient(145deg, rgba(255, 184, 0, 0.1), rgba(255, 184, 0, 0.02));
+            border-color: rgba(255, 184, 0, 0.5);
+        }
+
+        .tool-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .tool-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 184, 0, 0.15);
+            border: 1px solid rgba(255, 184, 0, 0.3);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tool-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .tool-badge {
+            font-family: var(--font-technical);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .tool-badge-primary {
+            background: rgba(255, 184, 0, 0.2);
+            color: #92400E;
+            border-color: rgba(255, 184, 0, 0.45);
+            font-weight: 700;
+        }
+
+        .tool-badge-internal {
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .tool-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 4px 0;
+        }
+
+        .tool-desc {
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .tool-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            font-family: var(--font-technical);
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .tool-launch {
+            color: var(--primary);
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .hub-empty {
+            display: none;
+            text-align: center;
+            padding: 36px 20px;
+            border: 1px dashed var(--border-color);
+            border-radius: var(--border-radius-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
     </style>
     <!-- Favicon -->
     <link rel="icon" type="image/webp" href="assets/logo.webp?v=5">
@@ -574,6 +821,10 @@
                     </div>
 
                     <div class="sidebar-menu">
+                        <div class="menu-item" id="menuTools" onclick="switchTab('tools')">
+                            <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+                            Owner Tools Hub
+                        </div>
                         <div class="menu-item active" id="menuBlogs" onclick="switchTab('blogs')">
                             <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0-2-.9-2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
                             Manage Blogs
@@ -1089,6 +1340,254 @@
                             </div>
                         </form>
                     </div>
+
+                    <!-- Owner Tools Hub View -->
+                    <div id="viewTools" style="display: none;">
+                        <div class="content-header">
+                            <div>
+                                <h2>Owner Tools Hub</h2>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Launch every Sketch Construction tool, site utility, and public page from one dashboard.</p>
+                            </div>
+                            <span class="status-badge status-published">12 Connected Links</span>
+                        </div>
+
+                        <div class="hub-toolbar">
+                            <div class="hub-search-wrap">
+                                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                                <input type="search" id="toolsHubSearch" class="hub-search-input" placeholder="Search tools (ERP, curing, docs)..." oninput="filterToolsHub(this.value)" aria-label="Search owner tools">
+                            </div>
+                            <div class="hub-quick-tabs">
+                                <button type="button" class="hub-quick-btn" onclick="switchTab('ongoingProjects')">Site Photos</button>
+                                <button type="button" class="hub-quick-btn" onclick="switchTab('uploadPhoto')">Upload Photos</button>
+                                <button type="button" class="hub-quick-btn" onclick="switchTab('blogs')">Blogs</button>
+                                <button type="button" class="hub-quick-btn" onclick="switchTab('analytics')">Analytics</button>
+                            </div>
+                        </div>
+
+                        <div id="toolsHubEmpty" class="hub-empty">No matching tools found. Try clearing your search.</div>
+
+                        <!-- Operations & Finance -->
+                        <div class="hub-section" data-hub-section>
+                            <div class="hub-section-title">Operations &amp; Finance</div>
+                            <div class="tools-hub-grid">
+                                <a href="erp.html" target="_blank" rel="noopener noreferrer" class="tool-card tool-card-featured" data-tool-keywords="erp books attendance labour payroll kharchi materials stock vendor credit client report excel whatsapp">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                                            </div>
+                                            <span class="tool-badge tool-badge-primary">Primary ERP</span>
+                                        </div>
+                                        <h3 class="tool-title">Sketch Books ERP</h3>
+                                        <p class="tool-desc">Attendance, Sunday–Saturday payroll, Kharchi ledger, stock, vendor credit, client reports &amp; Excel.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>erp.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="quotation.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="quotation estimate billing rates proposal client pdf">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Estimates</span>
+                                        </div>
+                                        <h3 class="tool-title">Quotation Generator</h3>
+                                        <p class="tool-desc">Create itemized construction quotations and professional client estimates.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>quotation.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="calculator.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="calculator cost budget sqft square feet estimate rate">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 14h-2v-2h2v2zm0-4h-2v-2h2v2zm4 4h-2v-6h2v6zM9 17H7v-2h2v2zm0-4H7v-2h2v2zm8-4H7V7h10v2z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Estimator</span>
+                                        </div>
+                                        <h3 class="tool-title">Cost Calculator</h3>
+                                        <p class="tool-desc">Calculate quick construction budgets and material cost breakdowns per sq. ft.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>calculator.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Site Execution & Client Docs -->
+                        <div class="hub-section" data-hub-section>
+                            <div class="hub-section-title">Site Execution &amp; Client Docs</div>
+                            <div class="tools-hub-grid">
+                                <a href="curing-log.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="curing log concrete slab column beam watering schedule site">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Site Log</span>
+                                        </div>
+                                        <h3 class="tool-title">Curing Log</h3>
+                                        <p class="tool-desc">Track concrete slab, column &amp; beam curing schedules and daily watering checks.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>curing-log.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="blueprint-viewer.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="blueprint drawing plan structural layout cad pdf viewer">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Drawings</span>
+                                        </div>
+                                        <h3 class="tool-title">Blueprint Viewer</h3>
+                                        <p class="tool-desc">Open and inspect structural drawings, floor plans, and site blueprints.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>blueprint-viewer.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="letterhead.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="letterhead official document notice agreement stamp print">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm-4 8H7v-2h6v2z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Docs</span>
+                                        </div>
+                                        <h3 class="tool-title">Letterhead Maker</h3>
+                                        <p class="tool-desc">Draft and print branded official Sketch Construction letters and notices.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>letterhead.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="site-photos-admin.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="site photos private upload share gallery link client progress">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                                            </div>
+                                            <span class="tool-badge tool-badge-internal">Owner Only</span>
+                                        </div>
+                                        <h3 class="tool-title">Site Photo Manager</h3>
+                                        <p class="tool-desc">Upload private progress photos and generate 7-day view-only client share links.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>site-photos-admin.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="client-site-gallery.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="client site gallery progress photo viewer preview">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Client View</span>
+                                        </div>
+                                        <h3 class="tool-title">Client Site Gallery</h3>
+                                        <p class="tool-desc">Open the client-facing project progress gallery viewer (requires share token).</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>client-site-gallery.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Business & Website -->
+                        <div class="hub-section" data-hub-section>
+                            <div class="hub-section-title">Business &amp; Website</div>
+                            <div class="tools-hub-grid">
+                                <a href="business-card.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="business card contact visiting card qr share digital">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 11H6v-1c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Identity</span>
+                                        </div>
+                                        <h3 class="tool-title">Digital Business Card</h3>
+                                        <p class="tool-desc">Shareable Sketch Construction contact card with quick call and WhatsApp links.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>business-card.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="accounts/index.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="accounts vercel external finance shortcut portal">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">External App</span>
+                                        </div>
+                                        <h3 class="tool-title">Accounts Shortcut</h3>
+                                        <p class="tool-desc">Redirects to the hosted Sketch Construction Accounts web application.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>accounts/index.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="blog.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="blog articles public posts seo content">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Public</span>
+                                        </div>
+                                        <h3 class="tool-title">Public Blog</h3>
+                                        <p class="tool-desc">View live published construction guides and articles on your website.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>blog.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+
+                                <a href="index.html" target="_blank" rel="noopener noreferrer" class="tool-card" data-tool-keywords="home website main landing page live site sketchconstruction.in">
+                                    <div>
+                                        <div class="tool-card-top">
+                                            <div class="tool-icon">
+                                                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                                            </div>
+                                            <span class="tool-badge">Public</span>
+                                        </div>
+                                        <h3 class="tool-title">Main Website</h3>
+                                        <p class="tool-desc">Open the live public homepage of sketchconstruction.in.</p>
+                                    </div>
+                                    <div class="tool-footer">
+                                        <span>index.html</span>
+                                        <span class="tool-launch">Open &rarr;</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </section>
             </div>
         </div>
@@ -1182,11 +1681,18 @@
                 if (logoutBtn) logoutBtn.onclick = handleLogout;
                 if (logoutBtnTop) logoutBtnTop.onclick = handleLogout;
 
-                // Fetch data safely
-                try {
-                    loadBlogs();
-                } catch (bErr) {
-                    console.warn('loadBlogs non-blocking error:', bErr);
+                // Check URL query param to open requested tab directly (e.g. ?tab=tools)
+                const requestedTab = new URLSearchParams(window.location.search).get('tab');
+                const validTabs = ['tools', 'blogs', 'editor', 'ongoingProjects', 'uploadPhoto', 'analytics'];
+                if (requestedTab && validTabs.includes(requestedTab)) {
+                    switchTab(requestedTab);
+                } else {
+                    // Fetch data safely
+                    try {
+                        loadBlogs();
+                    } catch (bErr) {
+                        console.warn('loadBlogs non-blocking error:', bErr);
+                    }
                 }
 
             } catch (err) {
@@ -1201,10 +1707,36 @@
             initAdminPage();
         }
 
-        // Tab Switching Logic
-        window.switchTab = function(tab) {
+        // Filter cards inside Owner Tools Hub
+        window.filterToolsHub = function(rawQuery) {
+            const q = (rawQuery || '').trim().toLowerCase();
+            let visibleTotal = 0;
+
+            document.querySelectorAll('#viewTools [data-hub-section]').forEach(section => {
+                let sectionVisible = 0;
+                section.querySelectorAll('.tool-card').forEach(card => {
+                    const haystack = (
+                        (card.textContent || '') + ' ' + (card.getAttribute('data-tool-keywords') || '')
+                    ).toLowerCase();
+                    const match = !q || haystack.includes(q);
+                    card.style.display = match ? 'flex' : 'none';
+                    if (match) {
+                        sectionVisible++;
+                        visibleTotal++;
+                    }
+                });
+                section.style.display = sectionVisible > 0 ? 'block' : 'none';
+            });
+
+            const emptyEl = document.getElementById('toolsHubEmpty');
+            if (emptyEl) emptyEl.style.display = visibleTotal === 0 ? 'block' : 'none';
+        };
+
+        // Tab Switching Logic (hoisted so initAdminPage can call it before assignment)
+        function switchTab(tab) {
             activeTab = tab;
             
+            const viewTools = document.getElementById('viewTools');
             const viewBlogs = document.getElementById('viewBlogs');
             const viewEditor = document.getElementById('viewEditor');
             const viewAnalytics = document.getElementById('viewAnalytics');
@@ -1212,6 +1744,7 @@
             const viewProjectEditor = document.getElementById('viewProjectEditor');
             const viewUploadPhoto = document.getElementById('viewUploadPhoto');
 
+            const menuTools = document.getElementById('menuTools');
             const menuBlogs = document.getElementById('menuBlogs');
             const menuNewPost = document.getElementById('menuNewPost');
             const menuAnalytics = document.getElementById('menuAnalytics');
@@ -1223,11 +1756,14 @@
             document.getElementById('successAlert').style.display = 'none';
 
             // Reset menu actives
-            [menuBlogs, menuNewPost, menuAnalytics, menuOngoingProjects, menuUploadPhoto].forEach(m => m && m.classList.remove('active'));
+            [menuTools, menuBlogs, menuNewPost, menuAnalytics, menuOngoingProjects, menuUploadPhoto].forEach(m => m && m.classList.remove('active'));
             // Reset view displays
-            [viewBlogs, viewEditor, viewAnalytics, viewOngoingProjects, viewProjectEditor, viewUploadPhoto].forEach(v => v && (v.style.display = 'none'));
+            [viewTools, viewBlogs, viewEditor, viewAnalytics, viewOngoingProjects, viewProjectEditor, viewUploadPhoto].forEach(v => v && (v.style.display = 'none'));
 
-            if (tab === 'blogs') {
+            if (tab === 'tools') {
+                if (viewTools) viewTools.style.display = 'block';
+                if (menuTools) menuTools.classList.add('active');
+            } else if (tab === 'blogs') {
                 if (viewBlogs) viewBlogs.style.display = 'block';
                 if (menuBlogs) menuBlogs.classList.add('active');
                 loadBlogs();
@@ -1250,7 +1786,8 @@
                 if (menuAnalytics) menuAnalytics.classList.add('active');
                 loadAnalytics();
             }
-        };
+        }
+        window.switchTab = switchTab;
 
         // Load Ongoing Projects into Admin Table
         async function loadAdminProjects() {
