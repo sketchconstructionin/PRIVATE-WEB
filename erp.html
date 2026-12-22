@@ -1895,12 +1895,13 @@
           lockApp('Sign in with your Sketch Construction account to view your books.');
           setCloudUI('offline', 'Not signed in.');
         }
-        supabase.auth.onAuthStateChange((_event, session) => {
-          currentUser = session?.user || null;
-          if (!currentUser) {
-            lockApp('Session ended. Please sign in again.');
+        supabase.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT') {
+            currentUser = null;
+            lockApp('You have been signed out. Please sign in again.');
             setCloudUI('offline', 'Not signed in.');
-          } else {
+          } else if (session?.user) {
+            currentUser = session.user;
             unlockApp();
           }
         });
