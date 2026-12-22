@@ -13,6 +13,7 @@
   <link rel="icon" href="/assets/favicon-32.png" type="image/png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
     .nav-btn.active { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-left: 3px solid #f59e0b; }
@@ -730,15 +731,16 @@
         <div class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <div class="font-bold text-sm text-slate-900">Upload Project Schedule</div>
-            <div class="text-xs text-slate-500">Import CSV (Excel) or JSON schedule phases in one tap</div>
+            <div class="text-xs text-slate-500">Import Excel (<code>.xlsx</code> / <code>.xls</code>), CSV, or JSON schedule phases</div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload CSV / JSON
-              <input type="file" accept=".csv,.json,text/csv,application/json" onchange="uploadScheduleFile(event)" class="hidden" />
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Excel / CSV
+              <input type="file" accept=".xlsx,.xls,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/json" onchange="uploadScheduleFile(event)" class="hidden" />
             </label>
-            <button onclick="downloadScheduleTemplate()" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg">Template CSV</button>
-            <button onclick="exportCSV('schedule')" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg">Export CSV</button>
+            <button onclick="downloadScheduleExcelTemplate()" class="px-3 py-2 border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-lg">Template Excel</button>
+            <button onclick="exportScheduleExcel()" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg">Export Excel</button>
+            <button onclick="exportCSV('schedule')" class="px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg">CSV</button>
           </div>
         </div>
 
@@ -1299,21 +1301,29 @@
                 <button onclick="state.selectedProject='${esc(p.id)}';populateProjectSelect();switchTab('schedule')" class="text-xs px-2.5 py-1.5 rounded bg-amber-100 text-amber-900 font-medium">Schedule</button>
                 <button onclick="state.selectedProject='${esc(p.id)}';populateProjectSelect();switchTab('payments')" class="text-xs px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-700 font-medium">Payments</button>
               </div>
-            </div>`).join('')}
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                <label class="flex-1 text-center text-xs px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer transition">
+                  Upload Excel
+                  <input type="file" accept=".xlsx,.xls,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/json" onchange="uploadProjectExcel(event,'${esc(p.id)}')" class="hidden" />
+                </label>
+                <button onclick="exportProjectExcel('${esc(p.id)}')" class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold transition">Export Excel</button>
+              </div>
+            </div>`).join('') || '<div class="sm:col-span-2 lg:col-span-3 bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No projects yet. Click <b>+ Project</b> above to add your first site.</div>'}
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
           <div>
-            <div class="font-bold text-sm text-slate-900">Backup, Restore &amp; Export</div>
-            <div class="text-xs text-slate-500">All data lives locally in this browser. Download backups regularly.</div>
+            <div class="font-bold text-sm text-slate-900">Backup, Restore &amp; Excel Export</div>
+            <div class="text-xs text-slate-500">Upload an Excel workbook (<code>Schedule</code>, <code>Workers</code>, <code>Materials</code>, <code>Payments</code>, <code>Expenses</code> sheets) on any project card above, or back up everything here.</div>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button onclick="exportProjectExcel('all')" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg">Export All Projects (Excel)</button>
             <button onclick="exportJSON()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg">Download JSON Backup</button>
             <label class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold rounded-lg cursor-pointer">
               Restore JSON Backup
               <input type="file" accept="application/json,.json" onchange="importJSON(event)" class="hidden" />
             </label>
-            <button onclick="resetDemoData()" class="px-4 py-2 border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold rounded-lg">Reset Sample Data</button>
+            <button onclick="resetDemoData()" class="px-4 py-2 border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold rounded-lg">Clear All Data</button>
           </div>
         </div>`;
     }
@@ -1536,6 +1546,260 @@
       toast('Changes saved & synced');
     }
 
+    function excelDateToISO(v) {
+      if (v == null || v === '') return today();
+      if (typeof v === 'number' && isFinite(v)) {
+        // Excel epoch (1899-12-30) to YYYY-MM-DD
+        const dt = new Date(Math.round((v - 25569) * 86400 * 1000));
+        if (!isNaN(dt.getTime())) {
+          return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+        }
+      }
+      if (v instanceof Date && !isNaN(v.getTime())) {
+        return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
+      }
+      const s = String(v).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return today();
+    }
+
+    function downloadScheduleExcelTemplate() {
+      if (typeof XLSX === 'undefined') return downloadScheduleTemplate();
+      const sampleSite = state.selectedProject !== 'all' ? pName(state.selectedProject) : (state.projects[0]?.name || 'My Site');
+      const d = today();
+      const rows = [
+        { Project: sampleSite, Phase: 'Excavation & PCC', Start: d, End: d, Progress: 0, Status: 'Planned' },
+        { Project: sampleSite, Phase: 'Plinth Beam & Filling', Start: d, End: d, Progress: 0, Status: 'Planned' },
+        { Project: sampleSite, Phase: 'GF Columns & Slab', Start: d, End: d, Progress: 0, Status: 'Planned' }
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, 'Schedule');
+      XLSX.writeFile(wb, 'sketch_schedule_template.xlsx');
+      toast('Excel template downloaded');
+    }
+
+    function exportScheduleExcel() {
+      if (typeof XLSX === 'undefined') return exportCSV('schedule');
+      const rows = filterByProject(state.schedule).map(s => ({
+        Project: pName(s.projectId),
+        Phase: s.phase,
+        Start: s.start,
+        End: s.end,
+        Progress: s.progress,
+        Status: s.status || statusFromProgress(s.progress)
+      }));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Project: '', Phase: '', Start: '', End: '', Progress: 0, Status: 'Planned' }]);
+      XLSX.utils.book_append_sheet(wb, ws, 'Schedule');
+      const slug = state.selectedProject === 'all' ? 'all_projects' : pName(state.selectedProject).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      XLSX.writeFile(wb, `sketch_schedule_${slug}_${today()}.xlsx`);
+      toast('Schedule Excel exported');
+    }
+
+    function exportProjectExcel(projectId) {
+      if (typeof XLSX === 'undefined') return toast('Excel library unavailable offline. Use CSV/JSON instead.', 'error');
+      const pick = arr => projectId === 'all' ? arr : arr.filter(x => x.projectId === projectId);
+      const wb = XLSX.utils.book_new();
+
+      const addSheet = (name, rows) => {
+        const safeRows = rows.length ? rows : [{}];
+        const ws = XLSX.utils.json_to_sheet(safeRows);
+        XLSX.utils.book_append_sheet(wb, ws, name);
+      };
+
+      addSheet('Schedule', pick(state.schedule).map(s => ({
+        Project: pName(s.projectId), Phase: s.phase, Start: s.start, End: s.end, Progress: s.progress, Status: s.status || statusFromProgress(s.progress)
+      })));
+      addSheet('Workers', pick(state.workers).map(w => ({
+        Project: pName(w.projectId), Name: w.name, Role: w.role, Rate: w.rate
+      })));
+      addSheet('Attendance', pick(state.attendance).map(a => ({
+        Date: a.date, Project: pName(a.projectId), Worker: wName(a.workerId), Status: a.status, OT: a.ot || 0
+      })));
+      addSheet('Kharchi', pick(state.kharchi).map(k => ({
+        Date: k.date, Project: pName(k.projectId), Worker: wName(k.workerId), Amount: k.amount, Note: k.note
+      })));
+      addSheet('Materials', pick(state.materials).map(m => ({
+        Date: m.date, Project: pName(m.projectId), Material: m.item, Qty: m.qty, Used: m.used, InStock: +(m.qty - m.used).toFixed(2), Unit: m.unit, Rate: m.rate, TotalCost: m.qty * m.rate
+      })));
+      addSheet('Payments', pick(state.payments).map(p => ({
+        Date: p.date, Project: pName(p.projectId), Amount: p.amount, Mode: p.mode, Note: p.note
+      })));
+      addSheet('Expenses', pick(state.expenses).map(e => ({
+        Date: e.date, Project: pName(e.projectId), Category: e.category, Amount: e.amount, Note: e.note
+      })));
+
+      const label = projectId === 'all' ? 'all_projects' : pName(projectId).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      XLSX.writeFile(wb, `sketch_${label}_${today()}.xlsx`);
+      toast(`Excel workbook exported (${label})`);
+    }
+
+    function normalizeRowKeys(row) {
+      const out = {};
+      Object.keys(row || {}).forEach(k => {
+        out[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = row[k];
+      });
+      return out;
+    }
+
+    function pickField(norm, ...keys) {
+      for (const k of keys) {
+        if (norm[k] !== undefined && norm[k] !== null && String(norm[k]).trim() !== '') return norm[k];
+      }
+      return '';
+    }
+
+    function resolveProjectId(projectName, fallbackId) {
+      if (fallbackId) return fallbackId;
+      const name = String(projectName || '').trim();
+      if (name) {
+        const match = state.projects.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (match) return match.id;
+        const newP = { id: uid('p'), name, client: 'Imported', location: '', budget: 0 };
+        state.projects.push(newP);
+        return newP.id;
+      }
+      if (state.selectedProject !== 'all') return state.selectedProject;
+      if (state.projects[0]?.id) return state.projects[0].id;
+      const defaultP = { id: uid('p'), name: 'General Site', client: 'Owner', location: '', budget: 0 };
+      state.projects.push(defaultP);
+      return defaultP.id;
+    }
+
+    function importScheduleRows(rows, forcedProjectId = '') {
+      let added = 0;
+      rows.forEach(raw => {
+        const r = normalizeRowKeys(raw);
+        const phase = String(pickField(r, 'phase', 'stage', 'task', 'name', 'milestone')).trim();
+        if (!phase) return;
+        const projId = resolveProjectId(pickField(r, 'project', 'site', 'projectname'), forcedProjectId);
+        const progVal = Number(pickField(r, 'progress', 'percent', 'pct', 'completion') || 0);
+        const prog = Math.max(0, Math.min(100, isNaN(progVal) ? 0 : progVal));
+        state.schedule.unshift({
+          id: uid('s'),
+          projectId: projId,
+          phase,
+          start: excelDateToISO(pickField(r, 'start', 'startdate', 'from')),
+          end: excelDateToISO(pickField(r, 'end', 'enddate', 'to')),
+          progress: prog,
+          status: String(pickField(r, 'status') || statusFromProgress(prog))
+        });
+        added++;
+      });
+      return added;
+    }
+
+    function importProjectWorkbook(wb, forcedProjectId) {
+      const counts = [];
+      const sheetNames = wb.SheetNames || [];
+      const findSheet = target => sheetNames.find(n => n.toLowerCase().trim() === target);
+
+      const sSched = findSheet('schedule');
+      if (sSched) {
+        const n = importScheduleRows(XLSX.utils.sheet_to_json(wb.Sheets[sSched], { defval: '' }), forcedProjectId);
+        if (n) counts.push(`${n} schedule`);
+      }
+
+      const sWorkers = findSheet('workers');
+      if (sWorkers) {
+        let n = 0;
+        XLSX.utils.sheet_to_json(wb.Sheets[sWorkers], { defval: '' }).forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          const name = String(pickField(r, 'name', 'worker', 'workername')).trim();
+          if (!name) return;
+          state.workers.push({
+            id: uid('w'),
+            projectId: resolveProjectId(pickField(r, 'project', 'site'), forcedProjectId),
+            name,
+            role: String(pickField(r, 'role', 'trade') || 'Labour'),
+            rate: Number(pickField(r, 'rate', 'dailyrate', 'wage') || 0)
+          });
+          n++;
+        });
+        if (n) counts.push(`${n} workers`);
+      }
+
+      const sMats = findSheet('materials');
+      if (sMats) {
+        let n = 0;
+        XLSX.utils.sheet_to_json(wb.Sheets[sMats], { defval: '' }).forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          const item = String(pickField(r, 'material', 'item', 'name')).trim();
+          if (!item) return;
+          state.materials.unshift({
+            id: uid('m'),
+            date: excelDateToISO(pickField(r, 'date')),
+            projectId: resolveProjectId(pickField(r, 'project', 'site'), forcedProjectId),
+            item,
+            qty: Number(pickField(r, 'qty', 'qtybought', 'quantity') || 0),
+            used: Number(pickField(r, 'used') || 0),
+            unit: String(pickField(r, 'unit') || 'Units'),
+            rate: Number(pickField(r, 'rate', 'price') || 0)
+          });
+          n++;
+        });
+        if (n) counts.push(`${n} materials`);
+      }
+
+      const sPays = findSheet('payments');
+      if (sPays) {
+        let n = 0;
+        XLSX.utils.sheet_to_json(wb.Sheets[sPays], { defval: '' }).forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          const amount = Number(pickField(r, 'amount', 'payment', 'value') || 0);
+          if (!amount) return;
+          state.payments.unshift({
+            id: uid('pay'),
+            date: excelDateToISO(pickField(r, 'date')),
+            projectId: resolveProjectId(pickField(r, 'project', 'site'), forcedProjectId),
+            amount,
+            mode: String(pickField(r, 'mode') || 'UPI'),
+            note: String(pickField(r, 'note', 'stage') || '')
+          });
+          n++;
+        });
+        if (n) counts.push(`${n} payments`);
+      }
+
+      const sExp = findSheet('expenses');
+      if (sExp) {
+        let n = 0;
+        XLSX.utils.sheet_to_json(wb.Sheets[sExp], { defval: '' }).forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          const amount = Number(pickField(r, 'amount', 'cost', 'value') || 0);
+          if (!amount) return;
+          state.expenses.unshift({
+            id: uid('e'),
+            date: excelDateToISO(pickField(r, 'date')),
+            projectId: resolveProjectId(pickField(r, 'project', 'site'), forcedProjectId),
+            category: String(pickField(r, 'category', 'type') || 'Misc'),
+            amount,
+            note: String(pickField(r, 'note', 'description') || '')
+          });
+          n++;
+        });
+        if (n) counts.push(`${n} expenses`);
+      }
+
+      // If no named module sheets matched, treat the first sheet as a Schedule sheet
+      if (!counts.length && sheetNames.length > 0) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetNames[0]], { defval: '' });
+        const n = importScheduleRows(rows, forcedProjectId);
+        if (n) counts.push(`${n} schedule`);
+      }
+
+      return counts;
+    }
+
+    function uploadProjectExcel(e, projectId) {
+      uploadScheduleFile(e, projectId);
+    }
+
     function downloadScheduleTemplate() {
       const sampleSite = state.projects[0]?.name || 'My Site';
       const d = today();
@@ -1569,92 +1833,59 @@
       return out;
     }
 
-    function uploadScheduleFile(e) {
+    function uploadScheduleFile(e, forcedProjectId = '') {
       const file = e.target.files?.[0];
       if (!file) return;
+      const lower = file.name.toLowerCase();
+      const isExcel = lower.endsWith('.xlsx') || lower.endsWith('.xls');
       const reader = new FileReader();
+
       reader.onload = () => {
         try {
-          const text = String(reader.result || '').trim();
-          let incoming = [];
+          if (isExcel) {
+            if (typeof XLSX === 'undefined') return toast('Excel reader unavailable offline. Try CSV/JSON.', 'error');
+            const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+            const summary = importProjectWorkbook(wb, forcedProjectId);
+            if (!summary.length) return toast('No recognized rows found in Excel file', 'error');
+            save();
+            populateProjectSelect();
+            render();
+            toast(`Imported: ${summary.join(', ')}`);
+            e.target.value = '';
+            return;
+          }
 
-          if (file.name.toLowerCase().endsWith('.json') || text.startsWith('[') || text.startsWith('{')) {
+          const text = String(reader.result || '').trim();
+          let rows = [];
+          if (lower.endsWith('.json') || text.startsWith('[') || text.startsWith('{')) {
             const parsed = JSON.parse(text);
-            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.schedule) ? parsed.schedule : []);
-            incoming = arr.map(r => ({
-              project: r.project || r.site || '',
-              phase: r.phase || r.stage || r.task || r.name || '',
-              start: r.start || r.start_date || today(),
-              end: r.end || r.end_date || today(),
-              progress: Number(r.progress || 0),
-              status: r.status || ''
-            }));
+            rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.schedule) ? parsed.schedule : []);
           } else {
             const lines = text.split(/\r?\n/).filter(l => l.trim());
-            if (lines.length < 2) return toast('CSV needs a header row and at least 1 phase row', 'error');
-            const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
-            const col = (...names) => headers.findIndex(h => names.includes(h));
-            const iProj = col('project', 'site', 'projectname');
-            const iPhase = col('phase', 'stage', 'task', 'name', 'milestone');
-            const iStart = col('start', 'startdate', 'from');
-            const iEnd = col('end', 'enddate', 'to');
-            const iProg = col('progress', 'percent', 'pct', 'completion');
-            if (iPhase === -1) return toast('CSV must include a "Phase" (or "Stage"/"Task") column', 'error');
-            incoming = lines.slice(1).map(l => {
+            if (lines.length < 2) return toast('CSV needs a header row and at least 1 data row', 'error');
+            const headers = parseCSVLine(lines[0]);
+            rows = lines.slice(1).map(l => {
               const cells = parseCSVLine(l);
-              return {
-                project: iProj >= 0 ? cells[iProj] : '',
-                phase: cells[iPhase] || '',
-                start: (iStart >= 0 && cells[iStart]) ? cells[iStart] : today(),
-                end: (iEnd >= 0 && cells[iEnd]) ? cells[iEnd] : today(),
-                progress: iProg >= 0 ? Number(cells[iProg] || 0) : 0
-              };
+              const obj = {};
+              headers.forEach((h, i) => { obj[h] = cells[i] ?? ''; });
+              return obj;
             });
           }
 
-          let added = 0;
-          incoming.forEach(item => {
-            const phase = String(item.phase || '').trim();
-            if (!phase) return;
-            let projId = state.selectedProject !== 'all' ? state.selectedProject : (state.projects[0]?.id || '');
-            if (item.project) {
-              const match = state.projects.find(p => p.name.toLowerCase() === item.project.toLowerCase());
-              if (match) projId = match.id;
-              else {
-                const newP = { id: uid('p'), name: item.project, client: 'Imported', location: '', budget: 0 };
-                state.projects.push(newP);
-                projId = newP.id;
-              }
-            }
-            if (!projId) {
-              const defaultP = { id: uid('p'), name: 'General Site', client: 'Owner', location: '', budget: 0 };
-              state.projects.push(defaultP);
-              projId = defaultP.id;
-            }
-            const prog = Math.max(0, Math.min(100, isNaN(item.progress) ? 0 : item.progress));
-            state.schedule.unshift({
-              id: uid('s'),
-              projectId: projId,
-              phase,
-              start: item.start || today(),
-              end: item.end || today(),
-              progress: prog,
-              status: item.status || statusFromProgress(prog)
-            });
-            added++;
-          });
-
-          if (!added) return toast('No valid schedule phases found in file', 'error');
+          const added = importScheduleRows(rows, forcedProjectId);
+          if (!added) return toast('No valid schedule phases found (include a "Phase" column)', 'error');
           save();
           populateProjectSelect();
           render();
           toast(`Uploaded ${added} schedule phase${added === 1 ? '' : 's'}`);
         } catch (err) {
-          toast('Could not read schedule file: ' + (err.message || 'Invalid format'), 'error');
+          toast('Could not read file: ' + (err.message || 'Invalid format'), 'error');
         }
         e.target.value = '';
       };
-      reader.readAsText(file);
+
+      if (isExcel) reader.readAsArrayBuffer(file);
+      else reader.readAsText(file);
     }
 
     function openCloudModal() {
