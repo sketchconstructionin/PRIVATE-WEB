@@ -92,6 +92,7 @@
       <button onclick="switchTab('materials')" data-tab="materials" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="boxes" class="w-4 h-4"></i> Materials &amp; Stock</button>
       <button onclick="switchTab('payments')" data-tab="payments" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="indian-rupee" class="w-4 h-4"></i> Client Payments</button>
       <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="receipt" class="w-4 h-4"></i> Site Expenses</button>
+      <button onclick="switchTab('vendors')" data-tab="vendors" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="truck" class="w-4 h-4"></i> Vendors &amp; Suppliers</button>
       <button onclick="switchTab('projects')" data-tab="projects" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="building-2" class="w-4 h-4"></i> Projects &amp; Backup</button>
     </nav>
     <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
@@ -165,9 +166,13 @@
           <i data-lucide="calendar-range" class="w-5 h-5 text-amber-600"></i>
           <div><div class="text-sm font-semibold">Schedule</div><div class="text-[11px] text-slate-500">Phases &amp; progress</div></div>
         </button>
-        <button onclick="closeModal('moreMenuModal');switchTab('projects')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-left">
+        <button onclick="closeModal('moreMenuModal');switchTab('vendors')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-blue-50 text-left">
+          <i data-lucide="truck" class="w-5 h-5 text-blue-600"></i>
+          <div><div class="text-sm font-semibold">Vendors</div><div class="text-[11px] text-slate-500">Suppliers &amp; GST</div></div>
+        </button>
+        <button onclick="closeModal('moreMenuModal');switchTab('projects')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-left col-span-2">
           <i data-lucide="building-2" class="w-5 h-5 text-slate-700"></i>
-          <div><div class="text-sm font-semibold">Projects &amp; Backup</div><div class="text-[11px] text-slate-500">Sites &amp; JSON/CSV</div></div>
+          <div><div class="text-sm font-semibold">Projects &amp; Backup</div><div class="text-[11px] text-slate-500">Sites, Excel &amp; JSON backup</div></div>
         </button>
       </div>
     </div>
@@ -346,7 +351,8 @@
         materialLogs: [],
         payments: [],
         expenses: [],
-        schedule: []
+        schedule: [],
+        vendors: []
       };
     }
 
@@ -368,7 +374,8 @@
           materialLogs: Array.isArray(parsed.materialLogs) ? parsed.materialLogs : [],
           payments: Array.isArray(parsed.payments) ? parsed.payments : fallback.payments,
           expenses: Array.isArray(parsed.expenses) ? parsed.expenses : fallback.expenses,
-          schedule: Array.isArray(parsed.schedule) ? parsed.schedule : fallback.schedule
+          schedule: Array.isArray(parsed.schedule) ? parsed.schedule : fallback.schedule,
+          vendors: Array.isArray(parsed.vendors) ? parsed.vendors : []
         };
       } catch (err) {
         console.warn('Corrupted localStorage data, resetting to defaults:', err);
@@ -469,7 +476,7 @@
       currentTab = tab;
       uiFilter.search = '';
       document.querySelectorAll('[data-tab]').forEach(btn => {
-        const isMore = btn.dataset.tab === 'more' && ['payments', 'expenses', 'schedule', 'projects'].includes(tab);
+        const isMore = btn.dataset.tab === 'more' && ['payments', 'expenses', 'schedule', 'vendors', 'projects'].includes(tab);
         btn.classList.toggle('active', btn.dataset.tab === tab || isMore);
       });
       render();
@@ -578,6 +585,7 @@
         materials: 'Materials & Live Stock',
         payments: 'Client Payments',
         expenses: 'Site-Wise Expenses',
+        vendors: 'Vendors & Suppliers',
         projects: 'Projects & Backup'
       };
       document.getElementById('pageTitle').textContent = titles[currentTab] || 'Dashboard';
@@ -590,6 +598,7 @@
       else if (currentTab === 'materials') renderMaterials(main);
       else if (currentTab === 'payments') renderPayments(main);
       else if (currentTab === 'expenses') renderExpenses(main);
+      else if (currentTab === 'vendors') renderVendors(main);
       else if (currentTab === 'projects') renderProjects(main);
 
       if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -1280,6 +1289,111 @@
       toast('Expense added');
     }
 
+    const VENDOR_CATEGORIES = [
+      'Cement', 'TMT Steel', 'Sand & Aggregate', 'Bricks / AAC Blocks',
+      'Hardware', 'Electrical', 'Plumbing', 'Shuttering / Scaffolding',
+      'Paint / Putty', 'Tiles & Marble', 'Transport / Machinery', 'Misc'
+    ];
+
+    function renderVendors(el) {
+      const base = state.selectedProject === 'all'
+        ? state.vendors
+        : state.vendors.filter(v => !v.projectId || v.projectId === 'all' || v.projectId === state.selectedProject);
+      const items = filterBySearch(base, v => `${v.name} ${v.company} ${v.category} ${v.phone} ${v.gst} ${v.location} ${v.notes} ${v.projectId === 'all' ? 'general' : pName(v.projectId)}`);
+      const totalDue = items.reduce((s, v) => s + Number(v.balance || 0), 0);
+
+      el.innerHTML = `
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Total Vendors</div>
+            <div class="text-xl font-bold text-slate-900 mt-1">${items.length}</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Payable Balance Due</div>
+            <div class="text-xl font-bold ${totalDue > 0 ? 'text-rose-600' : 'text-emerald-600'} mt-1">${inr(totalDue)}</div>
+          </div>
+        </div>
+
+        <form onsubmit="addVendor(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div><label class="field-label">Vendor / Contact Name *</label><input name="name" required placeholder="e.g., Rajesh Agarwal" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Company / Shop Name</label><input name="company" placeholder="e.g., Maa Sharda Traders" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Category</label><select name="category" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">${VENDOR_CATEGORIES.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+          <div><label class="field-label">Phone Number</label><input name="phone" type="tel" placeholder="98XXXXXXXX" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">GSTIN (Optional)</label><input name="gst" placeholder="22AAAAA0000A1Z5" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm uppercase" /></div>
+          <div><label class="field-label">Assigned Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"><option value="all">General (All Sites)</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${state.selectedProject === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+          <div><label class="field-label">Balance Due (₹)</label><input name="balance" type="number" step="any" placeholder="0" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Address / Location</label><input name="location" placeholder="Area / Market / City" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div class="sm:col-span-3"><label class="field-label">Notes / Material Details</label><input name="notes" placeholder="e.g., UltraTech dealer, 15-day credit terms" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div class="flex items-end"><button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2.5">+ Add Vendor</button></div>
+        </form>
+
+        <div class="no-print flex flex-wrap items-center justify-between gap-2">
+          <input type="search" value="${esc(uiFilter.search)}" placeholder="Search vendor, shop, category, phone, GST..."
+            oninput="uiFilter.search=this.value;render();"
+            class="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <div class="flex gap-2">
+            <button onclick="exportCSV('vendors')" class="text-xs px-3 py-2 border border-slate-300 bg-white rounded-lg font-semibold text-slate-700 hover:bg-slate-50">CSV</button>
+            <button onclick="exportProjectExcel('all')" class="text-xs px-3 py-2 bg-emerald-700 text-white rounded-lg font-semibold hover:bg-emerald-800">Excel</button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${items.map(v => {
+            const digits = String(v.phone || '').replace(/\D/g, '');
+            const waNum = digits.length === 10 ? '91' + digits : digits;
+            const waText = encodeURIComponent(`Hello ${v.name || v.company}, regarding Sketch Construction (${v.category}).`);
+            return `
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5 flex flex-col">
+                <div class="flex justify-between items-start gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 truncate">${esc(v.company || v.name)}</div>
+                    ${v.company ? `<div class="text-xs text-slate-600 font-medium">${esc(v.name)}</div>` : ''}
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${esc(v.category || 'Supplier')}</span>
+                      <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${v.projectId && v.projectId !== 'all' ? esc(pName(v.projectId)) : 'All Sites'}</span>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-[10px] text-slate-400">Due</div>
+                    <div class="font-bold text-sm ${Number(v.balance || 0) > 0 ? 'text-rose-600' : 'text-emerald-600'}">${inr(v.balance || 0)}</div>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-600 space-y-0.5 flex-1">
+                  ${v.phone ? `<div><b>Phone:</b> ${esc(v.phone)}</div>` : ''}
+                  ${v.gst ? `<div><b>GSTIN:</b> <span class="font-mono text-[11px]">${esc(v.gst)}</span></div>` : ''}
+                  ${v.location ? `<div><b>Location:</b> ${esc(v.location)}</div>` : ''}
+                  ${v.notes ? `<div class="text-slate-500 italic pt-0.5">${esc(v.notes)}</div>` : ''}
+                </div>
+                <div class="no-print flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                  ${digits ? `<a href="tel:${esc(digits)}" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">Call</a>` : ''}
+                  ${digits ? `<a href="https://wa.me/${esc(waNum)}?text=${waText}" target="_blank" rel="noopener" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">WhatsApp</a>` : ''}
+                  <button onclick="openEditRecord('vendors','${esc(v.id)}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium ml-auto">Edit</button>
+                  <button onclick="delWithConfirm('vendors','${esc(v.id)}','Delete vendor?','Remove ${esc(v.company || v.name)} from vendors?')" class="text-xs px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 font-medium">Delete</button>
+                </div>
+              </div>`;
+          }).join('') || '<div class="sm:col-span-2 lg:col-span-3 bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No vendors added yet. Add your first supplier above.</div>'}
+        </div>`;
+    }
+
+    function addVendor(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.vendors.unshift({
+        id: uid('v'),
+        name: String(f.get('name') || '').trim(),
+        company: String(f.get('company') || '').trim(),
+        category: String(f.get('category') || 'Misc'),
+        phone: String(f.get('phone') || '').trim(),
+        gst: String(f.get('gst') || '').trim().toUpperCase(),
+        projectId: String(f.get('projectId') || 'all'),
+        balance: Number(f.get('balance') || 0),
+        location: String(f.get('location') || '').trim(),
+        notes: String(f.get('notes') || '').trim()
+      });
+      save(); render();
+      toast('Vendor saved');
+    }
+
     function renderProjects(el) {
       el.innerHTML = `
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1361,7 +1475,8 @@
           state = {
             ...fallback,
             ...parsed,
-            materialLogs: Array.isArray(parsed.materialLogs) ? parsed.materialLogs : []
+            materialLogs: Array.isArray(parsed.materialLogs) ? parsed.materialLogs : [],
+            vendors: Array.isArray(parsed.vendors) ? parsed.vendors : []
           };
           save();
           populateProjectSelect();
@@ -1408,6 +1523,9 @@
       } else if (type === 'schedule') {
         rows = [['Project', 'Phase', 'Start', 'End', 'Progress', 'Status']];
         filterByProject(state.schedule).forEach(s => rows.push([pName(s.projectId), s.phase, s.start, s.end, s.progress, s.status || statusFromProgress(s.progress)]));
+      } else if (type === 'vendors') {
+        rows = [['Name', 'Company', 'Category', 'Phone', 'GSTIN', 'Site', 'Balance Due (INR)', 'Location', 'Notes']];
+        state.vendors.forEach(v => rows.push([v.name, v.company, v.category, v.phone, v.gst, v.projectId === 'all' ? 'All Sites' : pName(v.projectId), v.balance || 0, v.location, v.notes]));
       }
 
       const csv = rows.map(r => r.map(csvEsc).join(',')).join('\n');
@@ -1490,6 +1608,22 @@
             <div><label class="field-label">Date</label><input name="date" type="date" required value="${esc(rec.date)}" class="${inpCls}" /></div>
           </div>
           <div><label class="field-label">Description</label><input name="note" value="${esc(rec.note || '')}" class="${inpCls}" /></div>`;
+      } else if (type === 'vendors') {
+        titleEl.textContent = 'Edit Vendor';
+        fieldsEl.innerHTML = `
+          <div><label class="field-label">Vendor / Contact Name</label><input name="name" required value="${esc(rec.name)}" class="${inpCls}" /></div>
+          <div><label class="field-label">Company / Shop Name</label><input name="company" value="${esc(rec.company || '')}" class="${inpCls}" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">Category</label><select name="category" class="${inpCls}">${VENDOR_CATEGORIES.map(c => `<option ${c === rec.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+            <div><label class="field-label">Phone</label><input name="phone" type="tel" value="${esc(rec.phone || '')}" class="${inpCls}" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="field-label">GSTIN</label><input name="gst" value="${esc(rec.gst || '')}" class="${inpCls} uppercase" /></div>
+            <div><label class="field-label">Balance Due (₹)</label><input name="balance" type="number" step="any" value="${Number(rec.balance || 0)}" class="${inpCls}" /></div>
+          </div>
+          <div><label class="field-label">Assigned Site</label><select name="projectId" class="${inpCls}"><option value="all" ${(!rec.projectId || rec.projectId === 'all') ? 'selected' : ''}>General (All Sites)</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${p.id === rec.projectId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+          <div><label class="field-label">Address / Location</label><input name="location" value="${esc(rec.location || '')}" class="${inpCls}" /></div>
+          <div><label class="field-label">Notes</label><input name="notes" value="${esc(rec.notes || '')}" class="${inpCls}" /></div>`;
       }
 
       openModal('editRecordModal');
@@ -1538,6 +1672,16 @@
         rec.amount = Number(f.get('amount') || 0);
         rec.date = f.get('date') || rec.date;
         rec.note = String(f.get('note') || '').trim();
+      } else if (type === 'vendors') {
+        rec.name = String(f.get('name') || '').trim();
+        rec.company = String(f.get('company') || '').trim();
+        rec.category = String(f.get('category') || 'Misc');
+        rec.phone = String(f.get('phone') || '').trim();
+        rec.gst = String(f.get('gst') || '').trim().toUpperCase();
+        rec.balance = Number(f.get('balance') || 0);
+        rec.projectId = String(f.get('projectId') || 'all');
+        rec.location = String(f.get('location') || '').trim();
+        rec.notes = String(f.get('notes') || '').trim();
       }
 
       editingCtx = null;
@@ -1632,6 +1776,9 @@
       })));
       addSheet('Expenses', pick(state.expenses).map(e => ({
         Date: e.date, Project: pName(e.projectId), Category: e.category, Amount: e.amount, Note: e.note
+      })));
+      addSheet('Vendors', (projectId === 'all' ? state.vendors : state.vendors.filter(v => !v.projectId || v.projectId === 'all' || v.projectId === projectId)).map(v => ({
+        Name: v.name, Company: v.company, Category: v.category, Phone: v.phone, GSTIN: v.gst, Site: v.projectId === 'all' ? 'All Sites' : pName(v.projectId), BalanceDue: v.balance || 0, Location: v.location, Notes: v.notes
       })));
 
       const label = projectId === 'all' ? 'all_projects' : pName(projectId).replace(/[^a-z0-9]+/gi, '_').toLowerCase();
@@ -1786,6 +1933,30 @@
         if (n) counts.push(`${n} expenses`);
       }
 
+      const sVendors = findSheet('vendors');
+      if (sVendors) {
+        let n = 0;
+        XLSX.utils.sheet_to_json(wb.Sheets[sVendors], { defval: '' }).forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          const name = String(pickField(r, 'name', 'vendor', 'contactname', 'company')).trim();
+          if (!name) return;
+          state.vendors.unshift({
+            id: uid('v'),
+            name,
+            company: String(pickField(r, 'company', 'shop', 'firm') || ''),
+            category: String(pickField(r, 'category', 'type', 'material') || 'Misc'),
+            phone: String(pickField(r, 'phone', 'mobile', 'contact') || ''),
+            gst: String(pickField(r, 'gst', 'gstin') || '').toUpperCase(),
+            projectId: forcedProjectId || 'all',
+            balance: Number(pickField(r, 'balancedue', 'balance', 'due') || 0),
+            location: String(pickField(r, 'location', 'address', 'city') || ''),
+            notes: String(pickField(r, 'notes', 'note') || '')
+          });
+          n++;
+        });
+        if (n) counts.push(`${n} vendors`);
+      }
+
       // If no named module sheets matched, treat the first sheet as a Schedule sheet
       if (!counts.length && sheetNames.length > 0) {
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetNames[0]], { defval: '' });
@@ -1907,7 +2078,8 @@
         materialLogs: Array.isArray(remoteData.materialLogs) ? remoteData.materialLogs : [],
         payments: Array.isArray(remoteData.payments) ? remoteData.payments : fallback.payments,
         expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : fallback.expenses,
-        schedule: Array.isArray(remoteData.schedule) ? remoteData.schedule : fallback.schedule
+        schedule: Array.isArray(remoteData.schedule) ? remoteData.schedule : fallback.schedule,
+        vendors: Array.isArray(remoteData.vendors) ? remoteData.vendors : []
       };
       save(true);
       populateProjectSelect();
