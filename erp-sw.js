@@ -1,10 +1,11 @@
-const CACHE_NAME = 'sketch-erp-v9';
+const CACHE_NAME = 'sketch-erp-v10';
 const APP_SHELL = [
   '/erp.html',
   '/erp-manifest.json',
   '/supabase-config.js',
   '/assets/favicon-32.png',
   '/assets/favicon-192.png',
+  '/assets/erp-apple-touch-icon.png',
   '/assets/erp-icon-512.png'
 ];
 
