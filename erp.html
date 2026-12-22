@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sketch Construction Books — Site, Attendance &amp; Material ERP</title>
+  <meta name="application-name" content="Sketch Books" />
+  <meta name="apple-mobile-web-app-title" content="Sketch Books" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+    .nav-btn.active { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-left: 3px solid #f59e0b; }
+    .nav-btn { border-left: 3px solid transparent; }
+    .mobile-tab.active { color: #d97706; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .field-label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    @media print {
+      aside, header, nav, .no-print, #toastContainer { display: none !important; }
+      body, main { background: #fff !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      .print-area { border: none !important; box-shadow: none !important; }
+      .print-only { display: block !important; }
+    }
+    .print-only { display: none; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-in { animation: slideUp 0.2s ease-out; }
+    body.locked #sidebar, body.locked #appMainWrap, body.locked #mobileNav { display: none !important; }
+    body:not(.locked) #authGate { display: none !important; }
+  </style>
+</head>
+<body class="locked min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Full-Screen Login Gate -->
+  <div id="authGate" class="fixed inset-0 z-[60] bg-slate-950 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-sm shadow">SC</div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">Sketch Construction ERP</h1>
+          <p class="text-xs text-slate-500">Private owner login required</p>
+        </div>
+      </div>
+
+      <div id="gateStatus" class="text-xs rounded-lg p-3 bg-slate-50 border border-slate-200 text-slate-600">
+        Checking session...
+      </div>
+
+      <form onsubmit="gateSignIn(event)" class="space-y-3">
+        <div>
+          <label class="field-label" for="gateEmail">Email</label>
+          <input id="gateEmail" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="field-label" for="gatePassword">Password</label>
+          <input id="gatePassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">Sign In to Books</button>
+      </form>
+
+      <p class="text-[11px] text-slate-400 text-center">Protected by Supabase Auth &amp; Row Level Security. No data is stored in this page.</p>
+    </div>
+  </div>
+
+  <!-- Desktop Sidebar -->
+  <aside id="sidebar" class="hidden lg:flex lg:flex-col w-64 bg-slate-900 text-slate-200 shrink-0 min-h-screen sticky top-0 h-screen">
+    <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-sm shadow">SC</div>
+      <div>
+        <div class="text-sm font-bold text-white leading-tight">Sketch Construction</div>
+        <div class="text-xs text-slate-400">Books &amp; Site ERP</div>
+      </div>
+    </div>
+    <nav class="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</button>
+      <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="calendar-range" class="w-4 h-4"></i> Project Schedule</button>
+      <button onclick="switchTab('attendance')" data-tab="attendance" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="user-check" class="w-4 h-4"></i> Daily Attendance</button>
+      <button onclick="switchTab('kharchi')" data-tab="kharchi" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="wallet" class="w-4 h-4"></i> Kharchi &amp; Ledger</button>
+      <button onclick="switchTab('materials')" data-tab="materials" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="boxes" class="w-4 h-4"></i> Materials &amp; Stock</button>
+      <button onclick="switchTab('payments')" data-tab="payments" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="indian-rupee" class="w-4 h-4"></i> Client Payments</button>
+      <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="receipt" class="w-4 h-4"></i> Site Expenses</button>
+      <button onclick="switchTab('projects')" data-tab="projects" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition"><i data-lucide="building-2" class="w-4 h-4"></i> Projects &amp; Backup</button>
+    </nav>
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
+      <button onclick="openCloudModal()" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-200 transition">
+        <span class="flex items-center gap-2"><span id="sidebarCloudDot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="sidebarCloudText">Local Only</span></span>
+        <i data-lucide="cloud" class="w-3.5 h-3.5 text-amber-400"></i>
+      </button>
+      <div class="text-[11px] text-slate-500">Raipur &amp; Naya Raipur (C.G.)</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div id="appMainWrap" class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-8">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex items-center gap-3">
+        <div class="lg:hidden w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-xs">SC</div>
+        <div>
+          <h1 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900">Dashboard Overview</h1>
+          <p class="text-xs text-slate-500">Sketch Construction Books</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="cloudStatusBtn" onclick="openCloudModal()" title="Cloud Sync &amp; Account" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="cloudStatusText" class="hidden sm:inline">Cloud Sync</span>
+        </button>
+        <select id="globalProjectSelect" aria-label="Filter by project" onchange="changeGlobalProject(this.value)" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 max-w-[140px] sm:max-w-xs"></select>
+        <button onclick="openProjectModal()" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-lg transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> <span class="hidden sm:inline">Project</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Print Header -->
+    <div class="print-only p-4 border-b border-slate-300 mb-4">
+      <div class="text-lg font-bold">Sketch Construction Books</div>
+      <div id="printSubtitle" class="text-xs text-slate-600"></div>
+    </div>
+
+    <!-- View Container -->
+    <main id="mainContent" class="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5"></main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 safe-bottom z-20 text-[10px] font-medium text-slate-500">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-tab active flex flex-col items-center gap-0.5"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>Home</button>
+    <button onclick="switchTab('attendance')" data-tab="attendance" class="mobile-tab flex flex-col items-center gap-0.5"><i data-lucide="user-check" class="w-5 h-5"></i>Attend.</button>
+    <button onclick="switchTab('kharchi')" data-tab="kharchi" class="mobile-tab flex flex-col items-center gap-0.5"><i data-lucide="wallet" class="w-5 h-5"></i>Kharchi</button>
+    <button onclick="switchTab('materials')" data-tab="materials" class="mobile-tab flex flex-col items-center gap-0.5"><i data-lucide="boxes" class="w-5 h-5"></i>Stock</button>
+    <button onclick="openModal('moreMenuModal')" data-tab="more" class="mobile-tab flex flex-col items-center gap-0.5"><i data-lucide="grid-2x2" class="w-5 h-5"></i>More</button>
+  </nav>
+
+  <!-- Mobile More Menu Modal -->
+  <div id="moreMenuModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end lg:hidden" onclick="if(event.target===this)closeModal('moreMenuModal')">
+    <div class="bg-white rounded-t-2xl w-full p-5 shadow-2xl space-y-3 safe-bottom">
+      <div class="flex justify-between items-center mb-1">
+        <h3 class="font-bold text-slate-900">More Modules</h3>
+        <button onclick="closeModal('moreMenuModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeModal('moreMenuModal');switchTab('payments')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50 text-left">
+          <i data-lucide="indian-rupee" class="w-5 h-5 text-emerald-600"></i>
+          <div><div class="text-sm font-semibold">Client Payments</div><div class="text-[11px] text-slate-500">Receipts &amp; UPI</div></div>
+        </button>
+        <button onclick="closeModal('moreMenuModal');switchTab('expenses')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-rose-50 text-left">
+          <i data-lucide="receipt" class="w-5 h-5 text-rose-600"></i>
+          <div><div class="text-sm font-semibold">Site Expenses</div><div class="text-[11px] text-slate-500">Fuel, tools &amp; misc</div></div>
+        </button>
+        <button onclick="closeModal('moreMenuModal');switchTab('schedule')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-amber-50 text-left">
+          <i data-lucide="calendar-range" class="w-5 h-5 text-amber-600"></i>
+          <div><div class="text-sm font-semibold">Schedule</div><div class="text-[11px] text-slate-500">Phases &amp; progress</div></div>
+        </button>
+        <button onclick="closeModal('moreMenuModal');switchTab('projects')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-left">
+          <i data-lucide="building-2" class="w-5 h-5 text-slate-700"></i>
+          <div><div class="text-sm font-semibold">Projects &amp; Backup</div><div class="text-[11px] text-slate-500">Sites &amp; JSON/CSV</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Project Modal -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('projectModal')">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 id="projectModalTitle" class="font-bold text-slate-900">Add New Project / Site</h3>
+        <button onclick="closeModal('projectModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveProject(event)" class="space-y-3">
+        <input type="hidden" id="pEditId" />
+        <div><label class="field-label" for="pName">Project Name</label><input id="pName" required placeholder="e.g., Sector 12 Residence" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+        <div><label class="field-label" for="pClient">Client Name</label><input id="pClient" required placeholder="Client full name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+        <div><label class="field-label" for="pLocation">Location / Sector</label><input id="pLocation" placeholder="Location / Sector" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+        <div><label class="field-label" for="pBudget">Contract Value (₹)</label><input id="pBudget" type="number" min="0" step="1" placeholder="e.g., 1500000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2.5 rounded-lg text-sm transition">Save Project</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Worker Modal -->
+  <div id="workerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('workerModal')">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-900">Edit Worker</h3>
+        <button onclick="closeModal('workerModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveWorkerEdit(event)" class="space-y-3">
+        <input type="hidden" id="wEditId" />
+        <div><label class="field-label" for="wEditName">Worker Name</label><input id="wEditName" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        <div><label class="field-label" for="wEditRole">Trade / Role</label><input id="wEditRole" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        <div><label class="field-label" for="wEditRate">Daily Rate (₹)</label><input id="wEditRate" type="number" min="0" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        <div><label class="field-label" for="wEditProject">Assigned Site</label><select id="wEditProject" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select></div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">Update Worker</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Material Modal -->
+  <div id="issueModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('issueModal')">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-900">Issue Material Stock</h3>
+        <button onclick="closeModal('issueModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="issueInfo" class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700"></div>
+      <form onsubmit="confirmIssueStock(event)" class="space-y-3">
+        <input type="hidden" id="issueMatId" />
+        <div><label class="field-label" for="issueQty">Quantity to Issue</label><input id="issueQty" type="number" min="0.01" step="any" required placeholder="Enter quantity" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        <div><label class="field-label" for="issueDate">Date</label><input id="issueDate" type="date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        <div><label class="field-label" for="issueNote">Used For / Purpose</label><input id="issueNote" placeholder="e.g., Ground floor column casting" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2.5 rounded-lg text-sm transition">Issue Stock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('confirmModal')">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+        <div>
+          <h3 id="confirmTitle" class="font-bold text-slate-900">Delete Record?</h3>
+          <p id="confirmMessage" class="text-xs text-slate-600 mt-1">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync & Account Modal -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('cloudModal')">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center"><i data-lucide="cloud" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-slate-900 leading-tight">Cloud Sync (Supabase)</h3>
+            <p class="text-[11px] text-slate-500">Access your books from any device</p>
+          </div>
+        </div>
+        <button onclick="closeModal('cloudModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div id="cloudStatusBanner" class="text-xs rounded-lg p-3 bg-slate-50 border border-slate-200 text-slate-700">
+        Not signed in — data is currently saved in this browser only.
+      </div>
+
+      <!-- Auth Form (shown when signed out) -->
+      <form id="cloudAuthForm" onsubmit="cloudSignIn(event)" class="space-y-3">
+        <div>
+          <label class="field-label" for="cloudEmail">Email</label>
+          <input id="cloudEmail" type="email" required placeholder="you@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="field-label" for="cloudPassword">Password</label>
+          <input id="cloudPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">Sign In</button>
+          <button type="button" onclick="cloudSignUp()" class="px-4 py-2.5 border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold rounded-lg text-sm transition">Sign Up</button>
+        </div>
+        <p class="text-[11px] text-slate-500">Uses your existing Sketch Construction Supabase account. Offline mode keeps working even when signed out.</p>
+      </form>
+
+      <!-- Sync Controls (shown when signed in) -->
+      <div id="cloudSignedInPanel" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="cloudPull()" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold">Pull from Cloud</button>
+          <button onclick="cloudPush(true)" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold">Push Local to Cloud</button>
+        </div>
+        <button onclick="cloudSignOut()" class="w-full px-3 py-2 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'sketch_construction_books_v2';
+    let idCounter = 0;
+
+    // Local-timezone YYYY-MM-DD (avoids UTC offset bug in IST between 00:00 and 05:30)
+    const today = () => {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const uid = (prefix = 'id') => {
+      idCounter += 1;
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
+      }
+      return `${prefix}_${Date.now()}_${idCounter}_${Math.floor(Math.random() * 1000)}`;
+    };
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+
+    const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+    function getDefaultData() {
+      return {
+        selectedProject: 'all',
+        attendanceDate: today(),
+        projects: [],
+        workers: [],
+        attendance: [],
+        kharchi: [],
+        materials: [],
+        materialLogs: [],
+        payments: [],
+        expenses: [],
+        schedule: []
+      };
+    }
+
+    function loadState() {
+      const fallback = getDefaultData();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return fallback;
+        return {
+          ...fallback,
+          ...parsed,
+          projects: Array.isArray(parsed.projects) ? parsed.projects : fallback.projects,
+          workers: Array.isArray(parsed.workers) ? parsed.workers : fallback.workers,
+          attendance: Array.isArray(parsed.attendance) ? parsed.attendance : fallback.attendance,
+          kharchi: Array.isArray(parsed.kharchi) ? parsed.kharchi : fallback.kharchi,
+          materials: Array.isArray(parsed.materials) ? parsed.materials : fallback.materials,
+          materialLogs: Array.isArray(parsed.materialLogs) ? parsed.materialLogs : [],
+          payments: Array.isArray(parsed.payments) ? parsed.payments : fallback.payments,
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : fallback.expenses,
+          schedule: Array.isArray(parsed.schedule) ? parsed.schedule : fallback.schedule
+        };
+      } catch (err) {
+        console.warn('Corrupted localStorage data, resetting to defaults:', err);
+        return fallback;
+      }
+    }
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+    let uiFilter = { search: '', range: 'all' };
+    let pendingConfirmFn = null;
+
+    const save = (skipCloud = false) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        toast('Storage full! Download a JSON backup.', 'error');
+      }
+      if (!skipCloud && typeof window.__sketchCloudSchedulePush === 'function') {
+        window.__sketchCloudSchedulePush();
+      }
+    };
+
+    const pName = id => (state.projects.find(p => p.id === id) || {}).name || 'General';
+    const wName = id => (state.workers.find(w => w.id === id) || {}).name || 'Unknown Worker';
+    const filterByProject = arr => state.selectedProject === 'all' ? arr : arr.filter(x => x.projectId === state.selectedProject);
+
+    function filterByRange(arr, range = uiFilter.range) {
+      if (range === 'all') return arr;
+      const now = today();
+      if (range === 'today') return arr.filter(x => x.date === now);
+      const d = new Date(now + 'T00:00:00');
+      if (range === 'week') {
+        const weekAgo = new Date(d);
+        weekAgo.setDate(d.getDate() - 6);
+        const startStr = `${weekAgo.getFullYear()}-${String(weekAgo.getMonth() + 1).padStart(2, '0')}-${String(weekAgo.getDate()).padStart(2, '0')}`;
+        return arr.filter(x => x.date >= startStr && x.date <= now);
+      }
+      if (range === 'month') {
+        const ym = now.slice(0, 7);
+        return arr.filter(x => String(x.date || '').startsWith(ym));
+      }
+      return arr;
+    }
+
+    function filterBySearch(arr, getText) {
+      const q = uiFilter.search.trim().toLowerCase();
+      if (!q) return arr;
+      return arr.filter(item => getText(item).toLowerCase().includes(q));
+    }
+
+    function toast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-300',
+        info: 'bg-amber-500 text-slate-950 border-amber-700'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-in pointer-events-auto border-l-4 rounded-lg px-3.5 py-2.5 text-xs font-semibold shadow-lg ${colors[type] || colors.success}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function confirmDelete(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmFn = onConfirm;
+      openModal('confirmModal');
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      closeModal('confirmModal');
+      if (typeof pendingConfirmFn === 'function') {
+        const fn = pendingConfirmFn;
+        pendingConfirmFn = null;
+        fn();
+      }
+    });
+
+    function populateProjectSelect() {
+      const sel = document.getElementById('globalProjectSelect');
+      if (state.selectedProject !== 'all' && !state.projects.some(p => p.id === state.selectedProject)) {
+        state.selectedProject = 'all';
+      }
+      sel.innerHTML = `<option value="all">All Projects (${state.projects.length})</option>` +
+        state.projects.map(p => `<option value="${esc(p.id)}" ${state.selectedProject === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+    }
+
+    function changeGlobalProject(id) {
+      state.selectedProject = id;
+      save();
+      render();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      uiFilter.search = '';
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        const isMore = btn.dataset.tab === 'more' && ['payments', 'expenses', 'schedule', 'projects'].includes(tab);
+        btn.classList.toggle('active', btn.dataset.tab === tab || isMore);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openProjectModal(editId = '') {
+      document.getElementById('pEditId').value = editId;
+      if (editId) {
+        const p = state.projects.find(x => x.id === editId);
+        if (!p) return;
+        document.getElementById('projectModalTitle').textContent = 'Edit Project / Site';
+        document.getElementById('pName').value = p.name;
+        document.getElementById('pClient').value = p.client;
+        document.getElementById('pLocation').value = p.location || '';
+        document.getElementById('pBudget').value = p.budget || '';
+      } else {
+        document.getElementById('projectModalTitle').textContent = 'Add New Project / Site';
+        document.getElementById('pName').value = '';
+        document.getElementById('pClient').value = '';
+        document.getElementById('pLocation').value = '';
+        document.getElementById('pBudget').value = '';
+      }
+      openModal('projectModal');
+    }
+
+    function saveProject(e) {
+      e.preventDefault();
+      const editId = document.getElementById('pEditId').value;
+      const payload = {
+        name: document.getElementById('pName').value.trim(),
+        client: document.getElementById('pClient').value.trim(),
+        location: document.getElementById('pLocation').value.trim(),
+        budget: Number(document.getElementById('pBudget').value || 0)
+      };
+      if (editId) {
+        const p = state.projects.find(x => x.id === editId);
+        if (p) Object.assign(p, payload);
+        toast('Project updated');
+      } else {
+        state.projects.push({ id: uid('p'), ...payload });
+        toast('Project added');
+      }
+      closeModal('projectModal');
+      save();
+      populateProjectSelect();
+      render();
+    }
+
+    function deleteProject(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      confirmDelete(
+        `Delete "${p.name}"?`,
+        'This will also delete all attendance, kharchi, materials, payments, expenses, and schedule items linked to this site.',
+        () => {
+          state.projects = state.projects.filter(x => x.id !== id);
+          state.workers = state.workers.filter(x => x.projectId !== id);
+          state.attendance = state.attendance.filter(x => x.projectId !== id);
+          state.kharchi = state.kharchi.filter(x => x.projectId !== id);
+          state.materials = state.materials.filter(x => x.projectId !== id);
+          state.materialLogs = state.materialLogs.filter(x => x.projectId !== id);
+          state.payments = state.payments.filter(x => x.projectId !== id);
+          state.expenses = state.expenses.filter(x => x.projectId !== id);
+          state.schedule = state.schedule.filter(x => x.projectId !== id);
+          if (state.selectedProject === id) state.selectedProject = 'all';
+          save();
+          populateProjectSelect();
+          render();
+          toast('Project deleted');
+        }
+      );
+    }
+
+    function renderFilterBar(placeholder = 'Search...') {
+      return `
+        <div class="no-print flex flex-wrap items-center gap-2">
+          <input type="search" value="${esc(uiFilter.search)}" placeholder="${esc(placeholder)}"
+            oninput="uiFilter.search=this.value;render();"
+            class="flex-1 min-w-[160px] border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <select onchange="uiFilter.range=this.value;render();" aria-label="Date range filter"
+            class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white font-medium text-slate-700">
+            <option value="all" ${uiFilter.range === 'all' ? 'selected' : ''}>All Dates</option>
+            <option value="today" ${uiFilter.range === 'today' ? 'selected' : ''}>Today</option>
+            <option value="week" ${uiFilter.range === 'week' ? 'selected' : ''}>Last 7 Days</option>
+            <option value="month" ${uiFilter.range === 'month' ? 'selected' : ''}>This Month</option>
+          </select>
+        </div>`;
+    }
+
+    function projectOptions(selectedId) {
+      const def = selectedId || (state.selectedProject !== 'all' ? state.selectedProject : (state.projects[0]?.id || ''));
+      return state.projects.map(p => `<option value="${esc(p.id)}" ${p.id === def ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+    }
+
+    function render() {
+      const main = document.getElementById('mainContent');
+      const titles = {
+        dashboard: 'Dashboard Overview',
+        schedule: 'Project Schedule & Milestones',
+        attendance: 'Daily Labour Attendance',
+        kharchi: 'Kharchi & Labour Ledger',
+        materials: 'Materials & Live Stock',
+        payments: 'Client Payments',
+        expenses: 'Site-Wise Expenses',
+        projects: 'Projects & Backup'
+      };
+      document.getElementById('pageTitle').textContent = titles[currentTab] || 'Dashboard';
+      document.getElementById('printSubtitle').textContent = `${titles[currentTab] || 'Report'} • ${state.selectedProject === 'all' ? 'All Projects' : pName(state.selectedProject)} • Printed ${today()}`;
+
+      if (currentTab === 'dashboard') renderDashboard(main);
+      else if (currentTab === 'schedule') renderSchedule(main);
+      else if (currentTab === 'attendance') renderAttendance(main);
+      else if (currentTab === 'kharchi') renderKharchi(main);
+      else if (currentTab === 'materials') renderMaterials(main);
+      else if (currentTab === 'payments') renderPayments(main);
+      else if (currentTab === 'expenses') renderExpenses(main);
+      else if (currentTab === 'projects') renderProjects(main);
+
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    }
+
+    function calcWorkerBalance(worker) {
+      const atts = state.attendance.filter(a => a.workerId === worker.id);
+      const days = atts.reduce((s, a) => s + (a.status === 'P' ? 1 : a.status === 'HD' ? 0.5 : 0), 0);
+      const earned = atts.reduce((s, a) => s + (worker.rate * (a.status === 'P' ? 1 : a.status === 'HD' ? 0.5 : 0)) + Number(a.ot || 0), 0);
+      const paid = state.kharchi.filter(k => k.workerId === worker.id).reduce((s, k) => s + Number(k.amount || 0), 0);
+      return { days, earned, paid, bal: earned - paid };
+    }
+
+    function renderDashboard(el) {
+      const matsArr = filterByProject(state.materials);
+      const mats = matsArr.reduce((s, m) => s + (m.qty * m.rate), 0);
+      const pays = filterByProject(state.payments).reduce((s, p) => s + p.amount, 0);
+      const exps = filterByProject(state.expenses).reduce((s, e) => s + e.amount, 0);
+      const kh = filterByProject(state.kharchi).reduce((s, k) => s + k.amount, 0);
+      const totalOut = mats + kh + exps;
+      const netCash = pays - totalOut;
+
+      const workers = filterByProject(state.workers);
+      const pendingLabourDues = workers.reduce((sum, w) => sum + Math.max(0, calcWorkerBalance(w).bal), 0);
+
+      const d = today();
+      const attP = workers.filter(w => state.attendance.find(a => a.workerId === w.id && a.date === d)?.status === 'P').length;
+      const attHD = workers.filter(w => state.attendance.find(a => a.workerId === w.id && a.date === d)?.status === 'HD').length;
+      const attA = workers.filter(w => state.attendance.find(a => a.workerId === w.id && a.date === d)?.status === 'A').length;
+      const attUnmarked = Math.max(0, workers.length - (attP + attHD + attA));
+
+      const lowStock = matsArr.filter(m => m.qty > 0 && ((m.qty - m.used) / m.qty) <= 0.2);
+      const visibleProjects = state.selectedProject === 'all' ? state.projects : state.projects.filter(p => p.id === state.selectedProject);
+
+      el.innerHTML = `
+        ${lowStock.length ? `
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-semibold">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span>Low Stock Alert: ${lowStock.map(m => `${esc(m.item)} (${+(m.qty - m.used).toFixed(2)} ${esc(m.unit)} left)`).join(', ')}</span>
+            </div>
+            <button onclick="switchTab('materials')" class="text-xs font-bold text-amber-800 underline">Check Stock</button>
+          </div>` : ''}
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Client Payments In</div>
+            <div class="text-lg sm:text-xl font-bold text-emerald-600 mt-1">${inr(pays)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${filterByProject(state.payments).length} receipts</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Total Spend</div>
+            <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1">${inr(totalOut)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Mat ${inr(mats)} • Exp ${inr(exps)}</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Net Cash Flow</div>
+            <div class="text-lg sm:text-xl font-bold ${netCash >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">${inr(netCash)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Payments minus spend</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">Pending Labour Dues</div>
+            <div class="text-lg sm:text-xl font-bold text-amber-600 mt-1">${inr(pendingLabourDues)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Kharchi paid: ${inr(kh)}</div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-slate-900 text-sm">Today's Attendance (${d})</div>
+              <button onclick="switchTab('attendance')" class="text-xs font-semibold text-amber-700 hover:underline">Mark Now</button>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-emerald-50 rounded-lg p-2"><div class="text-lg font-bold text-emerald-700">${attP}</div><div class="text-[10px] font-semibold text-emerald-800">Present</div></div>
+              <div class="bg-amber-50 rounded-lg p-2"><div class="text-lg font-bold text-amber-700">${attHD}</div><div class="text-[10px] font-semibold text-amber-800">Half Day</div></div>
+              <div class="bg-rose-50 rounded-lg p-2"><div class="text-lg font-bold text-rose-700">${attA}</div><div class="text-[10px] font-semibold text-rose-800">Absent</div></div>
+              <div class="bg-slate-100 rounded-lg p-2"><div class="text-lg font-bold text-slate-700">${attUnmarked}</div><div class="text-[10px] font-semibold text-slate-600">Unmarked</div></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print">
+            <div class="font-bold text-slate-900 text-sm mb-3">Quick Actions</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchTab('attendance')" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">+ Attendance</button>
+              <button onclick="switchTab('kharchi')" class="px-3 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-semibold hover:bg-amber-600">+ Kharchi</button>
+              <button onclick="switchTab('materials')" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-50">+ Material</button>
+              <button onclick="switchTab('payments')" class="px-3 py-2 rounded-lg border border-emerald-300 text-emerald-700 text-xs font-semibold hover:bg-emerald-50">+ Payment</button>
+              <button onclick="switchTab('expenses')" class="px-3 py-2 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50">+ Expense</button>
+              <button onclick="window.print()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Print Summary</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="font-bold text-slate-900 text-sm mb-3">Budget vs. Actual Spend</div>
+          <div class="space-y-3">
+            ${visibleProjects.length ? visibleProjects.map(p => {
+              const pMat = state.materials.filter(m => m.projectId === p.id).reduce((s, m) => s + m.qty * m.rate, 0);
+              const pKh = state.kharchi.filter(k => k.projectId === p.id).reduce((s, k) => s + k.amount, 0);
+              const pExp = state.expenses.filter(e => e.projectId === p.id).reduce((s, e) => s + e.amount, 0);
+              const pPay = state.payments.filter(x => x.projectId === p.id).reduce((s, x) => s + x.amount, 0);
+              const spent = pMat + pKh + pExp;
+              const pct = p.budget > 0 ? Math.min(100, Math.round((spent / p.budget) * 100)) : 0;
+              return `
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap justify-between items-center gap-1 text-xs sm:text-sm">
+                    <span class="font-semibold text-slate-900">${esc(p.name)}</span>
+                    <span class="text-slate-600">Spent <b>${inr(spent)}</b> / ${inr(p.budget)} (${pct}%) • Recd <b class="text-emerald-700">${inr(pPay)}</b></span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full ${pct > 90 ? 'bg-rose-500' : pct > 70 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+                  </div>
+                </div>`;
+            }).join('') : '<p class="text-xs text-slate-500">No projects yet. Click + Project to create one.</p>'}
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div class="font-bold text-slate-900 text-sm">Active Schedule Phases</div>
+            <button onclick="switchTab('schedule')" class="text-xs font-semibold text-amber-700 hover:underline">Manage</button>
+          </div>
+          <div class="space-y-2.5">
+            ${filterByProject(state.schedule).map(s => `
+              <div class="flex items-center justify-between gap-3 text-sm border-b border-slate-100 last:border-0 pb-2">
+                <div><div class="font-semibold text-slate-800">${esc(s.phase)}</div><div class="text-xs text-slate-500">${esc(pName(s.projectId))} • ${esc(s.start)} to ${esc(s.end)} • ${esc(s.status || 'Planned')}</div></div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${s.progress === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${s.progress}%</span>
+              </div>`).join('') || '<p class="text-xs text-slate-500">No schedule phases yet.</p>'}
+          </div>
+        </div>`;
+    }
+
+    function renderSchedule(el) {
+      const items = filterByProject(state.schedule);
+      el.innerHTML = `
+        <form onsubmit="addSchedule(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3">
+          <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">${projectOptions()}</select></div>
+          <div class="sm:col-span-2"><label class="field-label">Stage / Phase Name</label><input name="phase" required placeholder="e.g., First Floor Slab Casting" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Start Date</label><input name="start" type="date" required value="${today()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">End Date</label><input name="end" type="date" required value="${today()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <button type="submit" class="sm:col-span-5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold py-2 rounded-lg text-sm transition">+ Add Milestone / Phase</button>
+        </form>
+        <div class="space-y-3">
+          ${items.map(s => `
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="font-bold text-slate-900">${esc(s.phase)}</div>
+                  <div class="text-xs text-slate-500">${esc(pName(s.projectId))} • ${esc(s.start)} → ${esc(s.end)} • <span class="font-semibold">${esc(s.status || statusFromProgress(s.progress))}</span></div>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${s.progress === 100 ? 'bg-emerald-100 text-emerald-700' : s.progress === 0 ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800'}">${s.progress}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full transition-all ${s.progress === 100 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${s.progress}%"></div></div>
+              <div class="no-print flex flex-wrap items-center gap-2 pt-1">
+                <button onclick="bumpSchedule('${esc(s.id)}', -10)" class="text-xs px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-medium">-10%</button>
+                <button onclick="bumpSchedule('${esc(s.id)}', 10)" class="text-xs px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-medium">+10%</button>
+                <button onclick="bumpSchedule('${esc(s.id)}', 25)" class="text-xs px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-medium">+25%</button>
+                <button onclick="bumpSchedule('${esc(s.id)}', 100, true)" class="text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium">Mark Done</button>
+                <button onclick="delWithConfirm('schedule','${esc(s.id)}','Delete phase?','Remove ${esc(s.phase)} from schedule?')" class="text-xs px-2.5 py-1 rounded text-rose-600 hover:bg-rose-50 ml-auto font-medium">Delete</button>
+              </div>
+            </div>`).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No schedule phases yet for this site.</div>'}
+        </div>`;
+    }
+
+    const statusFromProgress = p => p >= 100 ? 'Done' : p > 0 ? 'In Progress' : 'Planned';
+
+    function addSchedule(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.schedule.unshift({
+        id: uid('s'),
+        projectId: f.get('projectId'),
+        phase: f.get('phase').trim(),
+        start: f.get('start'),
+        end: f.get('end'),
+        progress: 0,
+        status: 'Planned'
+      });
+      save(); render();
+      toast('Schedule phase added');
+    }
+
+    function bumpSchedule(id, amt, setExact) {
+      const s = state.schedule.find(x => x.id === id);
+      if (!s) return;
+      s.progress = setExact ? Math.max(0, Math.min(100, amt)) : Math.max(0, Math.min(100, s.progress + amt));
+      s.status = statusFromProgress(s.progress);
+      save(); render();
+    }
+
+    function renderAttendance(el) {
+      const workers = filterBySearch(filterByProject(state.workers), w => `${w.name} ${w.role} ${pName(w.projectId)}`);
+      const d = state.attendanceDate;
+      const getAtt = wId => state.attendance.find(a => a.workerId === wId && a.date === d);
+      const dailyTotal = filterByProject(state.workers).reduce((sum, w) => {
+        const a = getAtt(w.id);
+        if (!a) return sum;
+        const mult = a.status === 'P' ? 1 : a.status === 'HD' ? 0.5 : 0;
+        return sum + (w.rate * mult) + Number(a.ot || 0);
+      }, 0);
+
+      el.innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="date" value="${esc(d)}" onchange="state.attendanceDate=this.value;save();render();" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-medium" />
+            <button onclick="markAllPresent()" class="no-print px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">Mark All Present</button>
+            <button onclick="exportCSV('attendance')" class="no-print px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg">Export CSV</button>
+          </div>
+          <div class="text-sm font-bold text-slate-900">Day Wage Total: <span class="text-amber-600">${inr(dailyTotal)}</span></div>
+        </div>
+        <form onsubmit="addWorker(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div><label class="field-label">Worker Name</label><input name="name" required placeholder="Name" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" /></div>
+          <div><label class="field-label">Trade / Role</label><input name="role" placeholder="Mason / Helper" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" /></div>
+          <div><label class="field-label">Daily Rate (₹)</label><input name="rate" type="number" min="0" required placeholder="600" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" /></div>
+          <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm">${projectOptions()}</select></div>
+          <div class="col-span-2 sm:col-span-1 flex items-end"><button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2">+ Add Worker</button></div>
+        </form>
+        <div class="no-print">
+          <input type="search" value="${esc(uiFilter.search)}" placeholder="Search workers by name or trade..." oninput="uiFilter.search=this.value;render();"
+            class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div class="space-y-2">
+          ${workers.map(w => {
+            const a = getAtt(w.id) || { status: '', ot: 0 };
+            return `
+              <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-slate-900">${esc(w.name)}</div>
+                  <div class="text-xs text-slate-500">${esc(w.role)} • ${esc(pName(w.projectId))} • ${inr(w.rate)}/day</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="setAtt('${esc(w.id)}','${esc(w.projectId)}','P')" class="w-9 h-8 rounded font-bold text-xs transition ${a.status === 'P' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50'}">P</button>
+                  <button onclick="setAtt('${esc(w.id)}','${esc(w.projectId)}','HD')" class="w-9 h-8 rounded font-bold text-xs transition ${a.status === 'HD' ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-700 hover:bg-amber-50'}">HD</button>
+                  <button onclick="setAtt('${esc(w.id)}','${esc(w.projectId)}','A')" class="w-9 h-8 rounded font-bold text-xs transition ${a.status === 'A' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-rose-50'}">A</button>
+                  <input type="number" min="0" value="${a.ot || ''}" placeholder="OT ₹" aria-label="Overtime amount" onchange="setOt('${esc(w.id)}','${esc(w.projectId)}',this.value)" class="w-16 border border-slate-300 rounded px-1.5 py-1 text-xs" />
+                  <button onclick="openEditWorker('${esc(w.id)}')" title="Edit worker" class="no-print p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="deleteWorker('${esc(w.id)}')" title="Delete worker" class="no-print p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>`;
+          }).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No workers found for this site.</div>'}
+        </div>`;
+    }
+
+    function addWorker(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.workers.push({
+        id: uid('w'),
+        name: f.get('name').trim(),
+        role: f.get('role').trim() || 'Labour',
+        rate: Number(f.get('rate') || 0),
+        projectId: f.get('projectId')
+      });
+      save(); render();
+      toast('Worker added');
+    }
+
+    function openEditWorker(id) {
+      const w = state.workers.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('wEditId').value = w.id;
+      document.getElementById('wEditName').value = w.name;
+      document.getElementById('wEditRole').value = w.role;
+      document.getElementById('wEditRate').value = w.rate;
+      document.getElementById('wEditProject').innerHTML = projectOptions(w.projectId);
+      openModal('workerModal');
+    }
+
+    function saveWorkerEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('wEditId').value;
+      const w = state.workers.find(x => x.id === id);
+      if (w) {
+        w.name = document.getElementById('wEditName').value.trim();
+        w.role = document.getElementById('wEditRole').value.trim() || 'Labour';
+        w.rate = Number(document.getElementById('wEditRate').value || 0);
+        w.projectId = document.getElementById('wEditProject').value;
+      }
+      closeModal('workerModal');
+      save(); render();
+      toast('Worker updated');
+    }
+
+    function deleteWorker(id) {
+      const w = state.workers.find(x => x.id === id);
+      if (!w) return;
+      confirmDelete(`Remove "${w.name}"?`, 'Their attendance and kharchi entries will also be removed.', () => {
+        state.workers = state.workers.filter(x => x.id !== id);
+        state.attendance = state.attendance.filter(a => a.workerId !== id);
+        state.kharchi = state.kharchi.filter(k => k.workerId !== id);
+        save(); render();
+        toast('Worker removed');
+      });
+    }
+
+    function setAtt(workerId, projectId, status, silent = false) {
+      const d = state.attendanceDate;
+      let a = state.attendance.find(x => x.workerId === workerId && x.date === d);
+      if (a) a.status = status;
+      else state.attendance.push({ id: uid('a'), date: d, workerId, projectId, status, ot: 0 });
+      if (!silent) { save(); render(); }
+    }
+
+    function setOt(workerId, projectId, ot) {
+      const d = state.attendanceDate;
+      const val = Math.max(0, Number(ot || 0));
+      let a = state.attendance.find(x => x.workerId === workerId && x.date === d);
+      if (a) a.ot = val;
+      else state.attendance.push({ id: uid('a'), date: d, workerId, projectId, status: 'P', ot: val });
+      save(); render();
+    }
+
+    function markAllPresent() {
+      const list = filterByProject(state.workers);
+      if (!list.length) return toast('No workers to mark', 'info');
+      list.forEach(w => setAtt(w.id, w.projectId, 'P', true));
+      save(); render();
+      toast(`Marked ${list.length} workers Present`);
+    }
+
+    function renderKharchi(el) {
+      const workers = filterByProject(state.workers);
+      const history = filterBySearch(
+        filterByRange(filterByProject(state.kharchi)),
+        k => `${wName(k.workerId)} ${k.note} ${pName(k.projectId)} ${k.date}`
+      );
+      const waMsg = (w, stats) => encodeURIComponent(
+        `Sketch Construction Books\nWorker: ${w.name} (${w.role})\nSite: ${pName(w.projectId)}\nDays Worked: ${stats.days}\nEarned: ${inr(stats.earned)}\nKharchi Paid: ${inr(stats.paid)}\nBalance Due: ${inr(stats.bal)}`
+      );
+
+      el.innerHTML = `
+        <form onsubmit="addKharchi(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div><label class="field-label">Worker</label><select name="workerId" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">${workers.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}</select></div>
+          <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="500" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Date</label><input name="date" type="date" value="${today()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div><label class="field-label">Note / Purpose</label><input name="note" placeholder="Advance / Tea / Weekly" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" /></div>
+          <div class="col-span-2 sm:col-span-1 flex items-end"><button type="submit" ${workers.length ? '' : 'disabled'} class="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-semibold text-sm rounded-lg py-2">+ Give Kharchi</button></div>
+        </form>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          ${workers.map(w => {
+            const st = calcWorkerBalance(w);
+            return `
+              <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                <div class="flex justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-slate-900">${esc(w.name)}</div>
+                    <div class="text-xs text-slate-500">${esc(w.role)} • ${esc(pName(w.projectId))} • ${st.days} days</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[11px] text-slate-500">Balance</div>
+                    <div class="font-bold ${st.bal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${inr(st.bal)}</div>
+                  </div>
+                </div>
+                <div class="flex justify-between text-xs bg-slate-50 p-2 rounded-lg">
+                  <span>Earned: <b>${inr(st.earned)}</b></span>
+                  <span>Paid: <b>${inr(st.paid)}</b></span>
+                </div>
+                <div class="no-print flex justify-end gap-2">
+                  <a href="https://wa.me/?text=${waMsg(w, st)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Share WhatsApp</a>
+                </div>
+              </div>`;
+          }).join('') || '<div class="sm:col-span-2 bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No workers in this project.</div>'}
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-bold text-slate-900 text-sm">Kharchi Transaction History (${history.length})</h3>
+            <button onclick="exportCSV('kharchi')" class="no-print text-xs px-3 py-1.5 border border-slate-300 rounded-lg font-semibold text-slate-700 hover:bg-slate-50">Export CSV</button>
+          </div>
+          ${renderFilterBar('Search worker or note...')}
+          <div class="divide-y divide-slate-100">
+            ${history.map(k => `
+              <div class="py-2.5 flex items-center justify-between gap-2 text-sm">
+                <div>
+                  <div class="font-semibold text-slate-800">${esc(wName(k.workerId))} — <span class="text-amber-700">${inr(k.amount)}</span></div>
+                  <div class="text-xs text-slate-500">${esc(k.date)} • ${esc(pName(k.projectId))} • ${esc(k.note)}</div>
+                </div>
+                <button onclick="delWithConfirm('kharchi','${esc(k.id)}','Delete kharchi entry?','Remove ${inr(k.amount)} paid to ${esc(wName(k.workerId))}?')" class="no-print text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-medium">Delete</button>
+              </div>`).join('') || '<p class="text-xs text-slate-500 py-3">No matching kharchi entries.</p>'}
+          </div>
+        </div>`;
+    }
+
+    function addKharchi(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const w = state.workers.find(x => x.id === f.get('workerId'));
+      if (!w) return toast('Select a valid worker', 'error');
+      state.kharchi.unshift({
+        id: uid('k'),
+        date: f.get('date') || today(),
+        workerId: w.id,
+        projectId: w.projectId,
+        amount: Number(f.get('amount')),
+        type: 'kharchi',
+        note: f.get('note').trim() || 'Kharchi'
+      });
+      save(); render();
+      toast('Kharchi recorded');
+    }
+
+    function renderMaterials(el) {
+      const items = filterBySearch(
+        filterByRange(filterByProject(state.materials)),
+        m => `${m.item} ${pName(m.projectId)} ${m.unit}`
+      );
+      const logs = filterByRange(filterByProject(state.materialLogs));
+
+      el.innerHTML = `
+        <form onsubmit="addMaterial(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-6 gap-3">
+          <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">${projectOptions()}</select></div>
+          <div><label class="field-label">Material</label><input name="item" required placeholder="Cement / TMT" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div><label class="field-label">Qty Bought</label><input name="qty" type="number" min="0.01" step="any" required placeholder="100" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div><label class="field-label">Unit</label><input name="unit" placeholder="Bags / Kg" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div><label class="field-label">Rate (₹)</label><input name="rate" type="number" min="0" step="any" required placeholder="390" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div class="col-span-2 sm:col-span-1 flex items-end"><button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg py-2">+ Purchase</button></div>
+        </form>
+
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex-1 min-w-[200px]">${renderFilterBar('Search material or site...')}</div>
+          <button onclick="exportCSV('materials')" class="no-print text-xs px-3 py-2 border border-slate-300 bg-white rounded-lg font-semibold text-slate-700 hover:bg-slate-50">Export CSV</button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-600 uppercase">
+              <tr><th class="p-3">Material</th><th class="p-3">Site</th><th class="p-3">In Stock</th><th class="p-3">Total Cost</th><th class="p-3 no-print">Action</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${items.map(m => {
+                const rem = +(m.qty - m.used).toFixed(2);
+                const low = m.qty > 0 && (rem / m.qty) <= 0.2;
+                return `<tr>
+                  <td class="p-3 font-medium text-slate-900">${esc(m.item)}<div class="text-xs text-slate-400">Bought: ${m.qty} ${esc(m.unit)} • Used: ${+m.used.toFixed(2)} • ${inr(m.rate)}/${esc(m.unit)}</div></td>
+                  <td class="p-3 text-xs text-slate-600">${esc(pName(m.projectId))}</td>
+                  <td class="p-3 font-bold ${low ? 'text-rose-600' : 'text-amber-700'}">${rem} ${esc(m.unit)} ${low ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">LOW</span>' : ''}</td>
+                  <td class="p-3 font-medium">${inr(m.qty * m.rate)}</td>
+                  <td class="p-3 no-print whitespace-nowrap space-x-1">
+                    <button onclick="openIssueModal('${esc(m.id)}')" class="text-xs px-2.5 py-1 bg-amber-100 text-amber-900 rounded hover:bg-amber-200 font-semibold">Issue</button>
+                    <button onclick="delWithConfirm('materials','${esc(m.id)}','Delete material?','Remove ${esc(m.item)} from stock?')" class="text-xs px-2 py-1 text-rose-600 hover:bg-rose-50 rounded">Delete</button>
+                  </td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="5" class="p-6 text-center text-sm text-slate-500">No material entries found.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
+          <h3 class="font-bold text-slate-900 text-sm">Recent Material Issue Log (${logs.length})</h3>
+          <div class="divide-y divide-slate-100">
+            ${logs.map(l => `
+              <div class="py-2 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <div><span class="font-semibold">${esc(l.item)}</span> — ${l.qty} ${esc(l.unit)} <span class="text-slate-500">(${esc(pName(l.projectId))} • ${esc(l.date)} • ${esc(l.note)})</span></div>
+                <button onclick="reverseMaterialLog('${esc(l.id)}')" class="no-print text-xs text-rose-600 hover:underline shrink-0">Undo</button>
+              </div>`).join('') || '<p class="text-xs text-slate-500 py-2">No issue logs recorded yet.</p>'}
+          </div>
+        </div>`;
+    }
+
+    function addMaterial(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.materials.unshift({
+        id: uid('m'),
+        date: today(),
+        projectId: f.get('projectId'),
+        item: f.get('item').trim(),
+        qty: Number(f.get('qty')),
+        used: 0,
+        unit: f.get('unit').trim() || 'Units',
+        rate: Number(f.get('rate'))
+      });
+      save(); render();
+      toast('Material purchase added');
+    }
+
+    function openIssueModal(id) {
+      const m = state.materials.find(x => x.id === id);
+      if (!m) return;
+      const rem = +(m.qty - m.used).toFixed(2);
+      if (rem <= 0) return toast('No stock remaining for this item', 'info');
+      document.getElementById('issueMatId').value = m.id;
+      document.getElementById('issueQty').value = '';
+      document.getElementById('issueQty').max = rem;
+      document.getElementById('issueDate').value = today();
+      document.getElementById('issueNote').value = '';
+      document.getElementById('issueInfo').innerHTML = `<b>${esc(m.item)}</b> (${esc(pName(m.projectId))}) — Available: <b class="text-amber-700">${rem} ${esc(m.unit)}</b>`;
+      openModal('issueModal');
+    }
+
+    function confirmIssueStock(e) {
+      e.preventDefault();
+      const id = document.getElementById('issueMatId').value;
+      const m = state.materials.find(x => x.id === id);
+      if (!m) return;
+      const qty = Number(document.getElementById('issueQty').value);
+      const rem = +(m.qty - m.used).toFixed(2);
+      if (isNaN(qty) || qty <= 0) return toast('Enter a valid positive quantity', 'error');
+      if (qty > rem) return toast(`Cannot issue more than ${rem} ${m.unit}`, 'error');
+      m.used = +(m.used + qty).toFixed(2);
+      state.materialLogs.unshift({
+        id: uid('ml'),
+        date: document.getElementById('issueDate').value || today(),
+        materialId: m.id,
+        projectId: m.projectId,
+        item: m.item,
+        qty,
+        unit: m.unit,
+        note: document.getElementById('issueNote').value.trim() || 'Site usage'
+      });
+      closeModal('issueModal');
+      save(); render();
+      toast(`Issued ${qty} ${m.unit} of ${m.item}`);
+    }
+
+    function reverseMaterialLog(logId) {
+      const log = state.materialLogs.find(x => x.id === logId);
+      if (!log) return;
+      confirmDelete('Undo material issue?', `Return ${log.qty} ${log.unit} of ${log.item} back to stock?`, () => {
+        const m = state.materials.find(x => x.id === log.materialId);
+        if (m) m.used = Math.max(0, +(m.used - log.qty).toFixed(2));
+        state.materialLogs = state.materialLogs.filter(x => x.id !== logId);
+        save(); render();
+        toast('Stock restored');
+      });
+    }
+
+    function renderPayments(el) {
+      const items = filterBySearch(
+        filterByRange(filterByProject(state.payments)),
+        p => `${pName(p.projectId)} ${p.mode} ${p.note} ${p.date}`
+      );
+      const total = items.reduce((s, p) => s + p.amount, 0);
+      const payWA = p => encodeURIComponent(
+        `Sketch Construction — Payment Receipt\nSite: ${pName(p.projectId)}\nAmount Received: ${inr(p.amount)}\nMode: ${p.mode}\nDate: ${p.date}\nNote: ${p.note || '-'}\nThank you!`
+      );
+
+      el.innerHTML = `
+        <form onsubmit="addPayment(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">${projectOptions()}</select></div>
+          <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="50000" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div><label class="field-label">Mode</label><select name="mode" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm"><option>UPI</option><option>NEFT</option><option>RTGS</option><option>Cash</option><option>Cheque</option></select></div>
+          <div><label class="field-label">Stage / Note</label><input name="note" placeholder="Milestone / note" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div class="col-span-2 sm:col-span-1 flex items-end"><button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg py-2">+ Record</button></div>
+        </form>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex-1 min-w-[200px]">${renderFilterBar('Search site, mode or note...')}</div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg">Total: ${inr(total)}</span>
+            <button onclick="exportCSV('payments')" class="no-print text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg font-semibold text-slate-700">CSV</button>
+            <button onclick="window.print()" class="no-print text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg font-semibold text-slate-700">Print</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${items.map(p => `
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <div class="font-bold text-emerald-700 text-base">${inr(p.amount)}</div>
+                <div class="text-xs text-slate-500">${esc(pName(p.projectId))} • ${esc(p.date)} • ${esc(p.mode)} • ${esc(p.note || 'Payment')}</div>
+              </div>
+              <div class="no-print flex items-center gap-2">
+                <a href="https://wa.me/?text=${payWA(p)}" target="_blank" rel="noopener" class="text-xs px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">WhatsApp Receipt</a>
+                <button onclick="delWithConfirm('payments','${esc(p.id)}','Delete payment?','Remove ${inr(p.amount)} payment record?')" class="text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded">Delete</button>
+              </div>
+            </div>`).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No payments recorded yet.</div>'}
+        </div>`;
+    }
+
+    function addPayment(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.payments.unshift({
+        id: uid('pay'),
+        date: today(),
+        projectId: f.get('projectId'),
+        amount: Number(f.get('amount')),
+        mode: f.get('mode') || 'UPI',
+        note: f.get('note').trim()
+      });
+      save(); render();
+      toast('Payment recorded');
+    }
+
+    function renderExpenses(el) {
+      const items = filterBySearch(
+        filterByRange(filterByProject(state.expenses)),
+        e => `${pName(e.projectId)} ${e.category} ${e.note} ${e.date}`
+      );
+      const total = items.reduce((s, e) => s + e.amount, 0);
+
+      el.innerHTML = `
+        <form onsubmit="addExpense(event)" class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div><label class="field-label">Site</label><select name="projectId" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm">${projectOptions()}</select></div>
+          <div><label class="field-label">Category</label><input name="category" placeholder="Fuel / Tools / Misc" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div><label class="field-label">Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="500" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div><label class="field-label">Description</label><input name="note" placeholder="Details" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm" /></div>
+          <div class="col-span-2 sm:col-span-1 flex items-end"><button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-lg py-2">+ Add Expense</button></div>
+        </form>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex-1 min-w-[200px]">${renderFilterBar('Search category, site or note...')}</div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-lg">Total: ${inr(total)}</span>
+            <button onclick="exportCSV('expenses')" class="no-print text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg font-semibold text-slate-700">CSV</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${items.map(e => `
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center gap-2">
+              <div>
+                <div class="font-bold text-rose-700 text-base">${inr(e.amount)}</div>
+                <div class="text-xs text-slate-500">${esc(pName(e.projectId))} • ${esc(e.date)} • ${esc(e.category)} — ${esc(e.note)}</div>
+              </div>
+              <button onclick="delWithConfirm('expenses','${esc(e.id)}','Delete expense?','Remove ${inr(e.amount)} (${esc(e.category)})?')" class="no-print text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded">Delete</button>
+            </div>`).join('') || '<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-500">No site expenses recorded yet.</div>'}
+        </div>`;
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      state.expenses.unshift({
+        id: uid('e'),
+        date: today(),
+        projectId: f.get('projectId'),
+        category: f.get('category').trim() || 'Misc',
+        amount: Number(f.get('amount')),
+        note: f.get('note').trim()
+      });
+      save(); render();
+      toast('Expense added');
+    }
+
+    function renderProjects(el) {
+      el.innerHTML = `
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${state.projects.map(p => `
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="font-bold text-slate-900">${esc(p.name)}</div>
+                  <div class="text-xs text-slate-500">${esc(p.client)} • ${esc(p.location || 'No location')}</div>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="openProjectModal('${esc(p.id)}')" title="Edit site" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="deleteProject('${esc(p.id)}')" title="Delete site" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              <div class="text-sm font-semibold text-amber-700">Budget: ${inr(p.budget)}</div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="state.selectedProject='${esc(p.id)}';populateProjectSelect();switchTab('attendance')" class="text-xs px-2.5 py-1.5 rounded bg-slate-900 text-white font-medium">Attendance</button>
+                <button onclick="state.selectedProject='${esc(p.id)}';populateProjectSelect();switchTab('schedule')" class="text-xs px-2.5 py-1.5 rounded bg-amber-100 text-amber-900 font-medium">Schedule</button>
+                <button onclick="state.selectedProject='${esc(p.id)}';populateProjectSelect();switchTab('payments')" class="text-xs px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-700 font-medium">Payments</button>
+              </div>
+            </div>`).join('')}
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <div class="font-bold text-sm text-slate-900">Backup, Restore &amp; Export</div>
+            <div class="text-xs text-slate-500">All data lives locally in this browser. Download backups regularly.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportJSON()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg">Download JSON Backup</button>
+            <label class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold rounded-lg cursor-pointer">
+              Restore JSON Backup
+              <input type="file" accept="application/json,.json" onchange="importJSON(event)" class="hidden" />
+            </label>
+            <button onclick="resetDemoData()" class="px-4 py-2 border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold rounded-lg">Reset Sample Data</button>
+          </div>
+        </div>`;
+    }
+
+    function delWithConfirm(list, id, title, message) {
+      confirmDelete(title, message, () => {
+        state[list] = state[list].filter(x => x.id !== id);
+        save(); render();
+        toast('Record deleted');
+      });
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sketch_construction_books_${today()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('JSON backup downloaded');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.projects)) {
+            return toast('Invalid backup file format', 'error');
+          }
+          const fallback = getDefaultData();
+          state = {
+            ...fallback,
+            ...parsed,
+            materialLogs: Array.isArray(parsed.materialLogs) ? parsed.materialLogs : []
+          };
+          save();
+          populateProjectSelect();
+          render();
+          toast('Backup restored successfully');
+        } catch {
+          toast('Could not parse JSON file', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      confirmDelete('Reset to sample data?', 'This will replace your current records with the default sample projects.', () => {
+        state = getDefaultData();
+        save();
+        populateProjectSelect();
+        render();
+        toast('Sample data restored');
+      });
+    }
+
+    function exportCSV(type) {
+      const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      let rows = [];
+      let filename = `sketch_${type}_${today()}.csv`;
+
+      if (type === 'attendance') {
+        rows = [['Date', 'Worker', 'Site', 'Status', 'OT (INR)']];
+        filterByProject(state.attendance).forEach(a => rows.push([a.date, wName(a.workerId), pName(a.projectId), a.status, a.ot || 0]));
+      } else if (type === 'kharchi') {
+        rows = [['Date', 'Worker', 'Site', 'Amount (INR)', 'Note']];
+        filterByProject(state.kharchi).forEach(k => rows.push([k.date, wName(k.workerId), pName(k.projectId), k.amount, k.note]));
+      } else if (type === 'materials') {
+        rows = [['Date', 'Site', 'Material', 'Qty Bought', 'Used', 'In Stock', 'Unit', 'Rate (INR)', 'Total Cost']];
+        filterByProject(state.materials).forEach(m => rows.push([m.date, pName(m.projectId), m.item, m.qty, m.used, +(m.qty - m.used).toFixed(2), m.unit, m.rate, m.qty * m.rate]));
+      } else if (type === 'payments') {
+        rows = [['Date', 'Site', 'Amount (INR)', 'Mode', 'Note']];
+        filterByProject(state.payments).forEach(p => rows.push([p.date, pName(p.projectId), p.amount, p.mode, p.note]));
+      } else if (type === 'expenses') {
+        rows = [['Date', 'Site', 'Category', 'Amount (INR)', 'Note']];
+        filterByProject(state.expenses).forEach(e => rows.push([e.date, pName(e.projectId), e.category, e.amount, e.note]));
+      }
+
+      const csv = rows.map(r => r.map(csvEsc).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`${type.toUpperCase()} CSV exported`);
+    }
+
+    function openCloudModal() {
+      openModal('cloudModal');
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    function applyCloudState(remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return false;
+      const fallback = getDefaultData();
+      state = {
+        ...fallback,
+        ...remoteData,
+        projects: Array.isArray(remoteData.projects) ? remoteData.projects : fallback.projects,
+        workers: Array.isArray(remoteData.workers) ? remoteData.workers : fallback.workers,
+        attendance: Array.isArray(remoteData.attendance) ? remoteData.attendance : fallback.attendance,
+        kharchi: Array.isArray(remoteData.kharchi) ? remoteData.kharchi : fallback.kharchi,
+        materials: Array.isArray(remoteData.materials) ? remoteData.materials : fallback.materials,
+        materialLogs: Array.isArray(remoteData.materialLogs) ? remoteData.materialLogs : [],
+        payments: Array.isArray(remoteData.payments) ? remoteData.payments : fallback.payments,
+        expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : fallback.expenses,
+        schedule: Array.isArray(remoteData.schedule) ? remoteData.schedule : fallback.schedule
+      };
+      save(true);
+      populateProjectSelect();
+      render();
+      return true;
+    }
+
+    populateProjectSelect();
+    render();
+  </script>
+
+  <script type="module">
+    const TABLE = 'sketch_books_state';
+    let supabase = null;
+    let currentUser = null;
+    let pushTimer = null;
+
+    function setCloudUI(mode, message) {
+      const dot = document.getElementById('cloudStatusDot');
+      const txt = document.getElementById('cloudStatusText');
+      const sDot = document.getElementById('sidebarCloudDot');
+      const sTxt = document.getElementById('sidebarCloudText');
+      const banner = document.getElementById('cloudStatusBanner');
+      const authForm = document.getElementById('cloudAuthForm');
+      const signedInPanel = document.getElementById('cloudSignedInPanel');
+
+      const map = {
+        offline: { dot: 'bg-slate-400', label: 'Local Only', bannerCls: 'bg-slate-50 border-slate-200 text-slate-700' },
+        syncing: { dot: 'bg-amber-400', label: 'Syncing...', bannerCls: 'bg-amber-50 border-amber-200 text-amber-900' },
+        synced: { dot: 'bg-emerald-500', label: 'Cloud Synced', bannerCls: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
+        error: { dot: 'bg-rose-500', label: 'Sync Error', bannerCls: 'bg-rose-50 border-rose-200 text-rose-800' }
+      };
+      const cfg = map[mode] || map.offline;
+
+      if (dot) dot.className = `w-2 h-2 rounded-full ${cfg.dot}`;
+      if (txt) txt.textContent = cfg.label;
+      if (sDot) sDot.className = `w-2 h-2 rounded-full ${cfg.dot}`;
+      if (sTxt) sTxt.textContent = currentUser ? cfg.label : 'Local Only';
+      if (banner) {
+        banner.className = `text-xs rounded-lg p-3 border ${cfg.bannerCls}`;
+        banner.textContent = message;
+      }
+      if (authForm && signedInPanel) {
+        authForm.classList.toggle('hidden', !!currentUser);
+        signedInPanel.classList.toggle('hidden', !currentUser);
+      }
+    }
+
+    function timeLabel() {
+      return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function friendlyError(err) {
+      const msg = err?.message || String(err || 'Unknown error');
+      if (msg.includes('relation') && msg.includes('sketch_books_state')) {
+        return 'Table "sketch_books_state" not found. Run supabase_books_setup.sql in your Supabase SQL Editor first.';
+      }
+      return msg;
+    }
+
+    async function cloudPull(silentIfMissing = false) {
+      if (!supabase || !currentUser) return;
+      setCloudUI('syncing', `Checking cloud backup for ${currentUser.email}...`);
+      const { data, error } = await supabase
+        .from(TABLE)
+        .select('data, updated_at')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (error) {
+        setCloudUI('error', friendlyError(error));
+        if (!silentIfMissing) toast(friendlyError(error), 'error');
+        return;
+      }
+      if (data && data.data && Object.keys(data.data).length > 0) {
+        applyCloudState(data.data);
+        setCloudUI('synced', `Signed in as ${currentUser.email} • Pulled from cloud at ${timeLabel()}`);
+        if (!silentIfMissing) toast('Loaded latest data from cloud');
+      } else {
+        setCloudUI('synced', `Signed in as ${currentUser.email} • No cloud backup yet. Click "Push Local to Cloud" to upload.`);
+        if (!silentIfMissing) toast('No cloud backup yet — click Push Local to Cloud', 'info');
+      }
+    }
+
+    async function cloudPush(showToast = false) {
+      if (!supabase || !currentUser) return;
+      setCloudUI('syncing', `Saving to cloud for ${currentUser.email}...`);
+      const { error } = await supabase
+        .from(TABLE)
+        .upsert({
+          user_id: currentUser.id,
+          data: state,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+
+      if (error) {
+        setCloudUI('error', friendlyError(error));
+        if (showToast) toast(friendlyError(error), 'error');
+        return;
+      }
+      setCloudUI('synced', `Signed in as ${currentUser.email} • Last synced at ${timeLabel()}`);
+      if (showToast) toast('Local data pushed to cloud');
+    }
+
+    window.__sketchCloudSchedulePush = () => {
+      if (!supabase || !currentUser) return;
+      clearTimeout(pushTimer);
+      setCloudUI('syncing', `Pending cloud save for ${currentUser.email}...`);
+      pushTimer = setTimeout(() => cloudPush(false), 800);
+    };
+
+    function setGateStatus(msg, isError = false) {
+      const el = document.getElementById('gateStatus');
+      if (!el) return;
+      el.className = isError
+        ? 'text-xs rounded-lg p-3 bg-rose-50 border border-rose-200 text-rose-800'
+        : 'text-xs rounded-lg p-3 bg-slate-50 border border-slate-200 text-slate-600';
+      el.textContent = msg;
+    }
+
+    function unlockApp() {
+      document.body.classList.remove('locked');
+    }
+
+    function lockApp(msg = 'Sign in with your Sketch Construction account to continue.') {
+      document.body.classList.add('locked');
+      closeModal('cloudModal');
+      setGateStatus(msg, false);
+    }
+
+    window.gateSignIn = async (e) => {
+      e.preventDefault();
+      if (!supabase) return setGateStatus('Supabase is unreachable right now. Check your internet connection.', true);
+      const email = document.getElementById('gateEmail').value.trim();
+      const password = document.getElementById('gatePassword').value;
+      setGateStatus('Signing in...');
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setGateStatus(error.message, true);
+        return;
+      }
+      currentUser = data.user;
+      document.getElementById('gatePassword').value = '';
+      unlockApp();
+      toast('Signed in securely');
+      await cloudPull(true);
+    };
+
+    window.cloudSignIn = async (e) => {
+      e.preventDefault();
+      if (!supabase) return toast('Supabase unavailable offline', 'error');
+      const email = document.getElementById('cloudEmail').value.trim();
+      const password = document.getElementById('cloudPassword').value;
+      setCloudUI('syncing', 'Signing in...');
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setCloudUI('error', error.message);
+        return toast(error.message, 'error');
+      }
+      currentUser = data.user;
+      unlockApp();
+      toast('Signed in to Supabase');
+      await cloudPull(true);
+    };
+
+    window.cloudSignUp = async () => {
+      if (!supabase) return toast('Supabase unavailable offline', 'error');
+      const email = document.getElementById('cloudEmail').value.trim();
+      const password = document.getElementById('cloudPassword').value;
+      if (!email || password.length < 6) {
+        return toast('Enter a valid email and password (min 6 chars)', 'error');
+      }
+      setCloudUI('syncing', 'Creating account...');
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setCloudUI('error', error.message);
+        return toast(error.message, 'error');
+      }
+      if (data.session) {
+        currentUser = data.user;
+        unlockApp();
+        toast('Account created & signed in');
+        await cloudPush(true);
+      } else {
+        setCloudUI('offline', 'Account created! Check your email to confirm, then sign in.');
+        toast('Check your email to confirm your account', 'info');
+      }
+    };
+
+    window.cloudSignOut = async () => {
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+      clearTimeout(pushTimer);
+      currentUser = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      applyCloudState(getDefaultData());
+      setCloudUI('offline', 'Signed out — local cache cleared.');
+      lockApp('Signed out. Local browser data has been cleared.');
+      toast('Signed out & local data cleared');
+    };
+
+    window.cloudPull = () => cloudPull(false);
+    window.cloudPush = (showToast) => cloudPush(showToast);
+
+    async function initCloud() {
+      try {
+        const mod = await import('./supabase-config.js');
+        supabase = mod.supabase;
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          currentUser = session.user;
+          unlockApp();
+          await cloudPull(true);
+        } else {
+          lockApp('Sign in with your Sketch Construction account to view your books.');
+          setCloudUI('offline', 'Not signed in.');
+        }
+        supabase.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          if (!currentUser) {
+            lockApp('Session ended. Please sign in again.');
+            setCloudUI('offline', 'Not signed in.');
+          } else {
+            unlockApp();
+          }
+        });
+      } catch (err) {
+        console.warn('Cloud auth unavailable:', err);
+        lockApp('Could not connect to Supabase Auth. Check your internet connection and reload.');
+      }
+    }
+
+    initCloud();
+  </script>
+</body>
+</html>
